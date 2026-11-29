@@ -23,7 +23,7 @@ internal sealed class JsonSerializer
         _options.Converters.Add(new JsonEnumMemberConverter<TaskState>());
         _options.Converters.Add(new JsonDateTimeConverter());
         _options.Converters.Add(new JsonTimeSpanNanosecondsConverter());
-#if NET9_0_OR_GREATER
+#if NET
         // Docker-compatible container runtimes do not always send what the Docker
         // Engine API declares. Ignore the global System.Text.Json feature switches
         // and enable strict deserialization only on explicit opt-in:
@@ -111,7 +111,7 @@ internal sealed class JsonSerializer
         await reader.CompleteAsync();
     }
 
-#if NET9_0_OR_GREATER
+#if NET
     private static bool IsSwitchEnabled(string switchName)
     {
         return AppContext.TryGetSwitch(switchName, out var isEnabled) && isEnabled;

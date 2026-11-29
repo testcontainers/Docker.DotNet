@@ -103,7 +103,7 @@ var client = new DockerClientBuilder()
 This is achieved by setting the environment variable `DOCKER_DOTNET_NATIVE_HTTP_ENABLED` to `1`.
 By doing so, the handler used to communicate with the Docker Engine will switch to the .NET built-in one, potentially improving performance and reliability.
 
-The native handler supports `tcp://`, `http://`, and `https://` endpoints and, on .NET 8 or later, `unix://` endpoints. To select it without the environment variable:
+The native handler supports `tcp://`, `http://`, and `https://` endpoints and, on .NET 10 or later, `unix://` endpoints. To select it without the environment variable:
 
 ```csharp
 using Docker.DotNet;
@@ -327,7 +327,7 @@ var client = new DockerClientBuilder()
 
 Docker-compatible container runtimes and older Docker Engine versions do not always send what the Docker Engine API declares.
 That is why the client ignores the global System.Text.Json `RespectNullableAnnotationsDefault` and `RespectRequiredConstructorParametersDefault` feature switches and deserializes responses leniently.
-On .NET 9 and later, you can opt in to strict deserialization with the client's own switches:
+On .NET 10 and later, you can opt in to strict deserialization with the client's own switches:
 
 ```xml
 <ItemGroup>

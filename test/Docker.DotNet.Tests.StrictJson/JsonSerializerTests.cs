@@ -30,12 +30,6 @@ public sealed class JsonSerializerTests
 
     private static void AssertStrictDeserialization(Exception exception)
     {
-#if NET9_0_OR_GREATER
         Assert.IsType<JsonException>(exception);
-#else
-        // System.Text.Json 8 does not support strict deserialization, so the
-        // switches have no effect.
-        Assert.Null(exception);
-#endif
     }
 }
