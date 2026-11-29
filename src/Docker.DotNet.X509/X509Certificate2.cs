@@ -46,11 +46,9 @@ internal static class X509Certificate2
 
         var password = Guid.NewGuid().ToString("D");
 
-        var keyObject = new PemReader(keyPairStream).ReadObject();
-
         var certificateEntry = new X509CertificateEntry(certificate);
 
-        var keyParameter = ResolveKeyParameter(keyObject);
+        var keyParameter = ResolveKeyParameter(new PemReader(keyPairStream));
 
         var keyEntry = new AsymmetricKeyEntry(keyParameter);
 
@@ -60,17 +58,26 @@ internal static class X509Certificate2
         return new System.Security.Cryptography.X509Certificates.X509Certificate2(Pkcs12Utilities.ConvertToDefiniteLength(certificateStream.ToArray()), password);
     }
 
-    private static AsymmetricKeyParameter ResolveKeyParameter(object keyObject)
+    private static AsymmetricKeyParameter ResolveKeyParameter(PemReader pemReader)
     {
-        switch (keyObject)
+        // Skip entries that aren't private keys, such as the EC PARAMETERS
+        // entry that `openssl ecparam -genkey` writes before the key.
+        while (pemReader.ReadObject() is { } keyObject)
         {
-            case AsymmetricCipherKeyPair ackp:
-                return ackp.Private;
-            case RsaPrivateCrtKeyParameters rpckp:
-                return rpckp;
-            default:
-                throw new ArgumentOutOfRangeException(nameof(keyObject), $"Unsupported asymmetric key entry encountered while trying to resolve key from input object '{keyObject.GetType()}'.");
+            switch (keyObject)
+            {
+                case AsymmetricCipherKeyPair ackp:
+                    return ackp.Private;
+                case RsaPrivateCrtKeyParameters rpckp:
+                    return rpckp;
+                case ECPrivateKeyParameters ecpkp:
+                    return ecpkp;
+                case AsymmetricKeyParameter { IsPrivate: true }:
+                    throw new ArgumentOutOfRangeException(nameof(keyObject), $"Unsupported asymmetric key entry encountered while trying to resolve key from input object '{keyObject.GetType()}'.");
+            }
         }
+
+        throw new ArgumentOutOfRangeException(nameof(pemReader), "The key file does not contain a private key.");
     }
 }
 #endif

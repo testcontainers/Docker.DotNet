@@ -8,16 +8,16 @@
     - not listing Microsoft.Net.Http.Client as a NuGet dependency
   -->
 
-  <ItemGroup Condition="'$(BundleMicrosoftNetHttpClient)' == 'true'">
+  <ItemGroup Condition=" '$(BundleMicrosoftNetHttpClient)' == 'true' ">
     <ProjectReference Include="$(MSBuildThisFileDirectory)Docker.DotNet.Handler.Abstractions\Docker.DotNet.Handler.Abstractions.csproj" />
     <ProjectReference Include="$(MSBuildThisFileDirectory)Microsoft.Net.Http.Client\Microsoft.Net.Http.Client.csproj" PrivateAssets="all" />
   </ItemGroup>
 
-  <PropertyGroup Condition="'$(BundleMicrosoftNetHttpClient)' == 'true'">
+  <PropertyGroup Condition=" '$(BundleMicrosoftNetHttpClient)' == 'true' ">
     <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);_AddBundledMicrosoftNetHttpClient</TargetsForTfmSpecificBuildOutput>
   </PropertyGroup>
 
-  <Target Name="_AddBundledMicrosoftNetHttpClient" Condition="'$(BundleMicrosoftNetHttpClient)' == 'true'">
+  <Target Name="_AddBundledMicrosoftNetHttpClient" Condition=" '$(BundleMicrosoftNetHttpClient)' == 'true' ">
     <ItemGroup>
       <BuildOutputInPackage Include="$(MSBuildThisFileDirectory)Microsoft.Net.Http.Client\bin\$(Configuration)\$(TargetFramework)\Microsoft.Net.Http.Client.dll" />
       <BuildOutputInPackage Include="$(MSBuildThisFileDirectory)Microsoft.Net.Http.Client\bin\$(Configuration)\$(TargetFramework)\Microsoft.Net.Http.Client.pdb" Condition="Exists('$(MSBuildThisFileDirectory)Microsoft.Net.Http.Client\bin\$(Configuration)\$(TargetFramework)\Microsoft.Net.Http.Client.pdb')" />
