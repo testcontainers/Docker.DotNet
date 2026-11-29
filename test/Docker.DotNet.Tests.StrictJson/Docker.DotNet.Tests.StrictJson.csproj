@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
     <RuntimeIdentifier Condition=" '$(RuntimeIdentifier)' == '' AND $([MSBuild]::IsOsPlatform('Linux')) AND $([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture) == Arm64 ">linux-arm64</RuntimeIdentifier>
     <RuntimeIdentifier Condition=" '$(RuntimeIdentifier)' == '' AND $([MSBuild]::IsOsPlatform('Linux')) ">linux-x64</RuntimeIdentifier>
     <RuntimeIdentifier Condition=" '$(RuntimeIdentifier)' == '' AND $([MSBuild]::IsOsPlatform('OSX')) AND $([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture) == Arm64 ">osx-arm64</RuntimeIdentifier>
     <RuntimeIdentifier Condition=" '$(RuntimeIdentifier)' == '' AND $([MSBuild]::IsOsPlatform('OSX')) ">osx-x64</RuntimeIdentifier>
     <RuntimeIdentifier Condition=" '$(RuntimeIdentifier)' == '' AND $([MSBuild]::IsOsPlatform('Windows')) AND $([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture) == Arm64 ">win-arm64</RuntimeIdentifier>
-    <RuntimeIdentifier Condition=" '$(RuntimeIdentifier)' == '' AND $([MSBuild]::IsOsPlatform('Windows'))">win-x64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition=" '$(RuntimeIdentifier)' == '' AND $([MSBuild]::IsOsPlatform('Windows')) ">win-x64</RuntimeIdentifier>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
@@ -14,8 +14,8 @@
     <PublishAot Condition=" '$(TargetFramework)' != 'net8.0' ">true</PublishAot>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="xunit.v3.mtp-v2" Condition=" '$(TargetFramework)' == 'net8.0' " />
     <PackageReference Include="xunit.v3.aot.mtp-v2" Condition=" '$(TargetFramework)' != 'net8.0' " />
+    <PackageReference Include="xunit.v3.mtp-v2" Condition=" '$(TargetFramework)' == 'net8.0' " />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Docker.DotNet\Docker.DotNet.csproj" />

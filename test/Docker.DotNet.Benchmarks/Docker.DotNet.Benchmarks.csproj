@@ -1,19 +1,19 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <IsPublishable>false</IsPublishable>
   </PropertyGroup>
   <PropertyGroup>
-    <DockerDotNetReleaseVersion Condition="'$(DockerDotNetReleaseVersion)' == ''">3.132.0</DockerDotNetReleaseVersion>
-    <UseReleasedPackage Condition="'$(UseReleasedPackage)' == ''">false</UseReleasedPackage>
+    <DockerDotNetReleaseVersion Condition=" '$(DockerDotNetReleaseVersion)' == '' ">3.132.0</DockerDotNetReleaseVersion>
+    <UseReleasedPackage Condition=" '$(UseReleasedPackage)' == '' ">false</UseReleasedPackage>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="BenchmarkDotNet" VersionOverride="0.15.8" />
+    <PackageReference Include="BenchmarkDotNet" />
   </ItemGroup>
   <Choose>
-    <When Condition="'$(UseReleasedPackage)' == 'true'">
+    <When Condition=" '$(UseReleasedPackage)' == 'true' ">
       <PropertyGroup>
         <DefineConstants>$(DefineConstants);DOCKER_DOTNET_RELEASE</DefineConstants>
       </PropertyGroup>
