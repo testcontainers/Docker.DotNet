@@ -160,7 +160,7 @@ public sealed class DockerConfig
         using var sha256 = SHA256.Create();
         var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(contextName));
 
-#if NET10_0_OR_GREATER
+#if NET
         var dockerContextHash = Convert.ToHexStringLower(hashBytes);
 #else
         var dockerContextHash = BitConverter.ToString(hashBytes).Replace("-", string.Empty).ToLowerInvariant();

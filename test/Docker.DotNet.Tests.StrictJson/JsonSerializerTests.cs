@@ -12,7 +12,7 @@ public sealed class JsonSerializerTests
         var exception = Record.Exception(() => JsonSerializer.Instance.Deserialize<VolumeResponse>(json));
 
         // Then
-        AssertStrictDeserialization(exception);
+        Assert.IsType<JsonException>(exception);
     }
 
     [Fact]
@@ -25,11 +25,6 @@ public sealed class JsonSerializerTests
         var exception = Record.Exception(() => JsonSerializer.Instance.Deserialize<DockerConfig.DockerContextMeta>(json));
 
         // Then
-        AssertStrictDeserialization(exception);
-    }
-
-    private static void AssertStrictDeserialization(Exception exception)
-    {
         Assert.IsType<JsonException>(exception);
     }
 }
