@@ -23,7 +23,7 @@ internal sealed class JsonSerializer
         _options.Converters.Add(new JsonEnumMemberConverter<TaskState>());
         _options.Converters.Add(new JsonDateTimeConverter());
         _options.Converters.Add(new JsonTimeSpanNanosecondsConverter());
-#if NET9_0_OR_GREATER
+#if NET
         // Docker-compatible container runtimes do not always send what the Docker
         // Engine API declares. Ignore the global System.Text.Json feature switches
         // and enable strict deserialization only on explicit opt-in:
@@ -31,10 +31,10 @@ internal sealed class JsonSerializer
         _options.RespectNullableAnnotations = IsSwitchEnabled("Docker.DotNet.Serialization.RespectNullableAnnotations");
         _options.RespectRequiredConstructorParameters = IsSwitchEnabled("Docker.DotNet.Serialization.RespectRequiredConstructorParameters");
 #else
-        // Applications can upgrade to System.Text.Json 9.0 or later, which honors
-        // the global feature switches, too. Disable the options if they exist.
-        typeof(JsonSerializerOptions).GetProperty("RespectNullableAnnotations")?.SetValue(_options, false);
-        typeof(JsonSerializerOptions).GetProperty("RespectRequiredConstructorParameters")?.SetValue(_options, false);
+        // System.Text.Json honors the global feature switches on .NET Standard,
+        // too. Disable the options, because the opt-in is not supported there.
+        _options.RespectNullableAnnotations = false;
+        _options.RespectRequiredConstructorParameters = false;
 #endif
         _options.MakeReadOnly();
     }
@@ -111,7 +111,7 @@ internal sealed class JsonSerializer
         await reader.CompleteAsync();
     }
 
-#if NET9_0_OR_GREATER
+#if NET
     private static bool IsSwitchEnabled(string switchName)
     {
         return AppContext.TryGetSwitch(switchName, out var isEnabled) && isEnabled;

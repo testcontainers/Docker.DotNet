@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <RuntimeIdentifier Condition=" '$(RuntimeIdentifier)' == '' AND $([MSBuild]::IsOsPlatform('Linux')) AND $([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture) == Arm64 ">linux-arm64</RuntimeIdentifier>
     <RuntimeIdentifier Condition=" '$(RuntimeIdentifier)' == '' AND $([MSBuild]::IsOsPlatform('Linux')) ">linux-x64</RuntimeIdentifier>
     <RuntimeIdentifier Condition=" '$(RuntimeIdentifier)' == '' AND $([MSBuild]::IsOsPlatform('OSX')) AND $([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture) == Arm64 ">osx-arm64</RuntimeIdentifier>
@@ -10,12 +10,11 @@
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
-    <SelfContained Condition=" '$(TargetFramework)' != 'net8.0' ">true</SelfContained>
-    <PublishAot Condition=" '$(TargetFramework)' != 'net8.0' ">true</PublishAot>
+    <SelfContained>true</SelfContained>
+    <PublishAot>true</PublishAot>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="xunit.v3.aot.mtp-v2" Condition=" '$(TargetFramework)' != 'net8.0' " />
-    <PackageReference Include="xunit.v3.mtp-v2" Condition=" '$(TargetFramework)' == 'net8.0' " />
+    <PackageReference Include="xunit.v3.aot.mtp-v2" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Docker.DotNet\Docker.DotNet.csproj" />

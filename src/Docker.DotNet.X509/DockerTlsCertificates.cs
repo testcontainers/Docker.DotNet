@@ -53,7 +53,7 @@ public sealed class DockerTlsCertificates
         EnsureFileExists(certPemPath);
         EnsureFileExists(keyPemPath);
 
-#if NET9_0_OR_GREATER
+#if NET
         var certificate = X509Certificate2.CreateFromPemFile(certPemPath, keyPemPath);
 
         if (OperatingSystem.IsWindows())
@@ -61,17 +61,6 @@ public sealed class DockerTlsCertificates
             var pfxBytes = certificate.Export(X509ContentType.Pfx);
             certificate.Dispose();
             return X509CertificateLoader.LoadPkcs12(pfxBytes, password: null);
-        }
-
-        return certificate;
-#elif NET
-        var certificate = X509Certificate2.CreateFromPemFile(certPemPath, keyPemPath);
-
-        if (OperatingSystem.IsWindows())
-        {
-            var pfxBytes = certificate.Export(X509ContentType.Pfx);
-            certificate.Dispose();
-            return new X509Certificate2(pfxBytes);
         }
 
         return certificate;
@@ -86,12 +75,10 @@ public sealed class DockerTlsCertificates
 
         password ??= string.Empty;
 
-#if NET9_0_OR_GREATER
+#if NET
         return X509CertificateLoader.LoadPkcs12FromFile(pfxPath, password);
-#elif NETSTANDARD
-        return new X509Certificate2(File.ReadAllBytes(pfxPath), password);
 #else
-        return new X509Certificate2(pfxPath, password, X509KeyStorageFlags.EphemeralKeySet);
+        return new X509Certificate2(File.ReadAllBytes(pfxPath), password);
 #endif
     }
 
@@ -99,12 +86,10 @@ public sealed class DockerTlsCertificates
     {
         EnsureFileExists(caPemPath);
 
-#if NET9_0_OR_GREATER
+#if NET
         return X509CertificateLoader.LoadCertificateFromFile(caPemPath);
-#elif NETSTANDARD
-        return Polyfills.X509Certificate2.CreateFromPemFile(caPemPath);
 #else
-        return new X509Certificate2(caPemPath);
+        return Polyfills.X509Certificate2.CreateFromPemFile(caPemPath);
 #endif
     }
 

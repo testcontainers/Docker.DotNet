@@ -12,7 +12,7 @@ public sealed class JsonSerializerTests
         var exception = Record.Exception(() => JsonSerializer.Instance.Deserialize<VolumeResponse>(json));
 
         // Then
-        AssertStrictDeserialization(exception);
+        Assert.IsType<JsonException>(exception);
     }
 
     [Fact]
@@ -25,17 +25,6 @@ public sealed class JsonSerializerTests
         var exception = Record.Exception(() => JsonSerializer.Instance.Deserialize<DockerConfig.DockerContextMeta>(json));
 
         // Then
-        AssertStrictDeserialization(exception);
-    }
-
-    private static void AssertStrictDeserialization(Exception exception)
-    {
-#if NET9_0_OR_GREATER
         Assert.IsType<JsonException>(exception);
-#else
-        // System.Text.Json 8 does not support strict deserialization, so the
-        // switches have no effect.
-        Assert.Null(exception);
-#endif
     }
 }

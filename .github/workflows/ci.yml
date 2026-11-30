@@ -35,14 +35,8 @@ jobs:
       fail-fast: false
       matrix:
         dotnet:
-          - sdk: 8.x
-            tfm: net8.0
-          - sdk: 9.x
-            tfm: net9.0
-          - sdk: 10.x
-            tfm: net10.0
-          - sdk: 11.x
-            tfm: net11.0
+          - tfm: net10.0
+          - tfm: net11.0
         docker:
           - name: unix
             docker_host: unix:///var/run/docker.sock
@@ -89,11 +83,9 @@ jobs:
       - name: Setup .NET Core
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
-          # 11.x builds every target framework. The matrix version installs the
-          # .NET 8 runtime that the net8.0 tests need (net9.0+ tests are native AOT).
-          dotnet-version: |
-            ${{ matrix.dotnet.sdk }}
-            11.x
+          # 11.x builds every target framework. The tests are native AOT, so
+          # they do not need a .NET runtime.
+          dotnet-version: 11.x
 
       - name: Build
         run: >-
