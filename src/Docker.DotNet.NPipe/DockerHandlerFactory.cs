@@ -31,6 +31,17 @@ public sealed class DockerHandlerFactory : IDockerHandlerFactory<NPipeTransportO
             throw new NotSupportedException("TLS is not supported over npipe.");
         }
 
+        // Docker writes named pipe endpoints as npipe:////SERVER/pipe/NAME.
+        // System.Uri parses this form with an empty host and drops a "."
+        // server, so rebuild it as npipe://SERVER/pipe/NAME.
+        const string dockerNamedPipePrefix = "npipe:////";
+
+        if (uri.OriginalString.StartsWith(dockerNamedPipePrefix, StringComparison.OrdinalIgnoreCase)
+            && Uri.TryCreate("npipe://" + uri.OriginalString.Substring(dockerNamedPipePrefix.Length), UriKind.Absolute, out var dockerNamedPipeUri))
+        {
+            uri = dockerNamedPipeUri;
+        }
+
         var segments = uri.Segments;
 
         if (segments.Length != 3 || !"pipe/".Equals(segments[1], StringComparison.OrdinalIgnoreCase))

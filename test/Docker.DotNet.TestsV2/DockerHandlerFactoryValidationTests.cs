@@ -47,4 +47,27 @@ public sealed class DockerHandlerFactoryValidationTests
         Assert.Contains(transportOptionsName, exception.Message, StringComparison.Ordinal);
         Assert.Contains(expectedSchemesFragment, exception.Message, StringComparison.OrdinalIgnoreCase);
     }
+
+    [Theory]
+    [InlineData("npipe:////./pipe/docker_engine")]
+    [InlineData("npipe:////docker-host/pipe/docker_engine")]
+    [InlineData("NPIPE:////./pipe/docker_engine")]
+    public void CreateHandler_ReturnsPipeEndpoint_WhenEndpointUsesDockerNamedPipeForm(string endpoint)
+    {
+        var clientOptions = new ResolvedClientOptions { Endpoint = new Uri(endpoint) };
+
+        var transport = NPipe.DockerHandlerFactory.Instance.CreateHandler(clientOptions, NullLogger.Instance);
+
+        Assert.Equal(new Uri("http://docker_engine"), transport.EffectiveEndpoint);
+    }
+
+    [Theory]
+    [InlineData("npipe:////pipe/docker_engine")]
+    [InlineData("npipe:////a b/pipe/docker_engine")]
+    public void CreateHandler_ThrowsInvalidOperationException_WhenDockerNamedPipeFormIsMalformed(string endpoint)
+    {
+        var clientOptions = new ResolvedClientOptions { Endpoint = new Uri(endpoint) };
+
+        Assert.Throws<InvalidOperationException>(() => NPipe.DockerHandlerFactory.Instance.CreateHandler(clientOptions, NullLogger.Instance));
+    }
 }
