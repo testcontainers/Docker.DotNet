@@ -153,11 +153,6 @@ type ContainerStopParameters struct {
 	Signal                string `rest:"query"`
 }
 
-// ContainerWaitParameters for POST /containers/(id)/wait
-type ContainerWaitParameters struct {
-	Condition string `rest:"query"`
-}
-
 // ContainerStatsParameters for GET /containers/(id)/stats
 type ContainerStatsParameters struct {
 	Stream  bool `rest:"query,stream,required,true"`
@@ -177,6 +172,11 @@ type ContainerUpdateParameters struct {
 // ContainerUpdateResponse for POST /containers/(id)/update
 type ContainerUpdateResponse struct {
 	Warnings []string `json:"Warnings"`
+}
+
+// ContainerWaitParameters for POST /containers/(id)/wait
+type ContainerWaitParameters struct {
+	Condition string `rest:"query"`
 }
 
 // ContainerWaitResponse for POST /containers/(id)/wait
