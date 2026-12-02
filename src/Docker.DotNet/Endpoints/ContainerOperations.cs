@@ -358,14 +358,26 @@ internal class ContainerOperations : IContainerOperations
         return new MultiplexedStream(response, !containerConfig.Tty);
     }
 
-    public async Task<ContainerWaitResponse> WaitContainerAsync(string id, CancellationToken cancellationToken = default)
+    public Task<ContainerWaitResponse> WaitContainerAsync(string id, CancellationToken cancellationToken = default)
+    {
+        return WaitContainerAsync(id, new ContainerWaitParameters(), cancellationToken);
+    }
+
+    public async Task<ContainerWaitResponse> WaitContainerAsync(string id, ContainerWaitParameters parameters, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrEmpty(id))
         {
             throw new ArgumentNullException(nameof(id));
         }
 
-        return await _client.MakeRequestAsync<ContainerWaitResponse>([NoSuchContainerHandler], HttpMethod.Post, $"containers/{id}/wait", null, null, null, Timeout.InfiniteTimeSpan, cancellationToken)
+        if (parameters == null)
+        {
+            throw new ArgumentNullException(nameof(parameters));
+        }
+
+        var queryParameters = new QueryString<ContainerWaitParameters>(parameters);
+
+        return await _client.MakeRequestAsync<ContainerWaitResponse>([NoSuchContainerHandler], HttpMethod.Post, $"containers/{id}/wait", queryParameters, null, null, Timeout.InfiniteTimeSpan, cancellationToken)
             .ConfigureAwait(false);
     }
 

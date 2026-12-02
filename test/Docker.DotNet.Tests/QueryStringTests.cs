@@ -61,4 +61,13 @@ public class QueryStringTests
 
         Assert.Equal("filters={\"mode\":{}}", Uri.UnescapeDataString(qs.GetQueryString()));
     }
+
+    [Fact]
+    public void ContainerWaitParameters_GenerateCondition()
+    {
+        var p = new ContainerWaitParameters { Condition = "removed" };
+        var qs = new QueryString<ContainerWaitParameters>(p);
+
+        Assert.Equal("condition=removed", Uri.UnescapeDataString(qs.GetQueryString()));
+    }
 }
