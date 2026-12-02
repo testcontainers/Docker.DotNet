@@ -174,6 +174,11 @@ type ContainerUpdateResponse struct {
 	Warnings []string `json:"Warnings"`
 }
 
+// ContainerWaitParameters for POST /containers/(id)/wait
+type ContainerWaitParameters struct {
+	Condition string `rest:"query"`
+}
+
 // ContainerWaitResponse for POST /containers/(id)/wait
 type ContainerWaitResponse container.WaitResponse
 

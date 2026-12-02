@@ -334,6 +334,7 @@ var dockerTypesToReflect = []reflect.Type{
 	reflect.TypeOf(ContainerUpdateResponse{}),
 
 	// POST /containers/(id)/wait
+	reflect.TypeOf(ContainerWaitParameters{}),
 	reflect.TypeOf(ContainerWaitResponse{}),
 
 	// POST /exec/(id)/start

@@ -325,6 +325,21 @@ public interface IContainerOperations
     Task<ContainerWaitResponse> WaitContainerAsync(string id, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Waits for a container to meet the wait condition.
+    /// </summary>
+    /// <param name="id">The ID or name of the container.</param>
+    /// <param name="parameters">Specifics of how to perform the operation.</param>
+    /// <param name="cancellationToken">When triggered, the operation will stop at the next available time, if possible.</param>
+    /// <returns>A <see cref="Task{TResult}"/> that resolves to a <see cref="ContainerWaitResponse"/> when the container meets the wait condition.</returns>
+    /// <remarks>The wait condition defaults to <c>not-running</c>. The <c>removed</c> condition waits until the daemon removes the container.
+    /// <br/>The corresponding commands in the Docker CLI are <c>docker wait</c> and <c>docker container wait</c>.</remarks>
+    /// <exception cref="DockerContainerNotFoundException">No such container was found.</exception>
+    /// <exception cref="ArgumentNullException">One or more of the inputs was <see langword="null"/>.</exception>
+    /// <exception cref="DockerApiException">The input is invalid or the daemon experienced an error.</exception>
+    /// <exception cref="HttpRequestException">The request failed due to an underlying issue such as network connectivity, DNS failure, server certificate validation or timeout.</exception>
+    Task<ContainerWaitResponse> WaitContainerAsync(string id, ContainerWaitParameters parameters, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Deletes a container.
     /// </summary>
     /// <param name="id">The ID or name of the container.</param>

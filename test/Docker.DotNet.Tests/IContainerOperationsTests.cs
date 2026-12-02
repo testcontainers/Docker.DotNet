@@ -695,6 +695,54 @@ public class IContainerOperationsTests
     }
 
     [Fact]
+    public async Task WaitContainerAsync_ConditionRemoved_ReturnsAfterContainerIsRemoved()
+    {
+        var createContainerResponse = await _testFixture.DockerClient.Containers.CreateContainerAsync(
+            new CreateContainerParameters
+            {
+                Image = _testFixture.Image.ID,
+                Entrypoint = CommonCommands.EchoToStdoutAndStderr,
+                HostConfig = new HostConfig
+                {
+                    AutoRemove = true
+                }
+            },
+            _testFixture.Cts.Token
+        );
+
+        _ = await _testFixture.DockerClient.Containers.StartContainerAsync(
+            createContainerResponse.ID,
+            new ContainerStartParameters(),
+            _testFixture.Cts.Token
+        );
+
+        var waitContainerTask = _testFixture.DockerClient.Containers.WaitContainerAsync(
+            createContainerResponse.ID,
+            new ContainerWaitParameters
+            {
+                Condition = "removed"
+            },
+            _testFixture.Cts.Token
+        );
+
+        await _testFixture.DockerClient.Containers.StopContainerAsync(
+            createContainerResponse.ID,
+            new ContainerStopParameters(),
+            _testFixture.Cts.Token
+        );
+
+        var waitContainerResponse = await waitContainerTask;
+
+        Task inspectRemovedContainerTask = _testFixture.DockerClient.Containers.InspectContainerAsync(
+            createContainerResponse.ID,
+            _testFixture.Cts.Token
+        );
+
+        Assert.Equal(0, waitContainerResponse.StatusCode);
+        await Assert.ThrowsAsync<DockerContainerNotFoundException>(() => inspectRemovedContainerTask);
+    }
+
+    [Fact]
     public async Task CreateImageAsync_NonExistingImage_ThrowsDockerImageNotFoundException()
     {
         var createContainerParameters = new CreateContainerParameters();
