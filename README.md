@@ -82,6 +82,19 @@ var client = new DockerClientBuilder()
     .Build();
 ```
 
+**SSH:**
+
+```csharp
+using Docker.DotNet;
+var client = new DockerClientBuilder()
+    .WithEndpoint(new Uri("ssh://user@docker-host"))
+    .Build();
+```
+
+Like the `docker` CLI, the SSH transport runs the local `ssh` client and `docker system dial-stdio` on the remote host, so `ssh` must be installed locally and `docker` on the remote host. It uses your SSH configuration, agent, and known hosts. Prompts are disabled: the host key must be known, and the authentication must work without a password or passphrase prompt.
+
+Each request opens a new SSH connection. On Linux and macOS, you can enable `ControlMaster` and `ControlPersist` in your SSH configuration to reuse connections.
+
 For HTTP(S) connections or special authentication types (e.g. X509, BasicAuth), see the corresponding sections below.
 
 ### Specific Docker context by name
@@ -94,8 +107,6 @@ var client = new DockerClientBuilder()
     .WithContext("desktop-linux")
     .Build();
 ```
-
-`ssh://` endpoints (from SSH-based Docker contexts) are not supported. To connect to a remote daemon over SSH, set up an SSH tunnel and point `DOCKER_HOST` (or a context) at the forwarded socket.
 
 ### Enabling .NET Native HTTP Handler
 
@@ -133,7 +144,7 @@ var client = new DockerClientBuilder()
     .Build();
 ```
 
-This API is also available for other transports (`LegacyHttpTransportOptions`, `NativeHttpTransportOptions`, and `UnixSocketTransportOptions`).
+This API is also available for other transports (`LegacyHttpTransportOptions`, `NativeHttpTransportOptions`, `SshTransportOptions`, and `UnixSocketTransportOptions`).
 
 ### Custom HTTP handler
 

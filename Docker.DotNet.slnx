@@ -13,6 +13,7 @@
     <Project Path="src/Docker.DotNet.LegacyHttp/Docker.DotNet.LegacyHttp.csproj" />
     <Project Path="src/Docker.DotNet.NativeHttp/Docker.DotNet.NativeHttp.csproj" />
     <Project Path="src/Docker.DotNet.NPipe/Docker.DotNet.NPipe.csproj" />
+    <Project Path="src/Docker.DotNet.Ssh/Docker.DotNet.Ssh.csproj" />
     <Project Path="src/Docker.DotNet.Unix/Docker.DotNet.Unix.csproj" />
     <Project Path="src/Docker.DotNet.X509/Docker.DotNet.X509.csproj" />
     <Project Path="src/Docker.DotNet/Docker.DotNet.csproj" />

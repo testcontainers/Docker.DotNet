@@ -17,6 +17,7 @@
     <ProjectReference Include="..\Docker.DotNet.LegacyHttp\Docker.DotNet.LegacyHttp.csproj" />
     <ProjectReference Include="..\Docker.DotNet.NativeHttp\Docker.DotNet.NativeHttp.csproj" />
     <ProjectReference Include="..\Docker.DotNet.NPipe\Docker.DotNet.NPipe.csproj" />
+    <ProjectReference Include="..\Docker.DotNet.Ssh\Docker.DotNet.Ssh.csproj" />
     <ProjectReference Include="..\Docker.DotNet.Unix\Docker.DotNet.Unix.csproj" />
     <ProjectReference Include="..\..\tools\Docker.DotNet.SourceAnalyzers\Docker.DotNet.SourceAnalyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
@@ -61,6 +62,7 @@
     <Using Include="Docker.DotNet.LegacyHttp" />
     <Using Include="Docker.DotNet.NativeHttp" />
     <Using Include="Docker.DotNet.NPipe" />
+    <Using Include="Docker.DotNet.Ssh" />
     <Using Include="Docker.DotNet.Unix" />
     <Using Include="Docker.DotNet.Models" />
     <Using Include="Microsoft.Extensions.Logging" />

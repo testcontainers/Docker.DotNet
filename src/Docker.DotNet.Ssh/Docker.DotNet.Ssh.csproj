@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Docker.DotNet.Ssh</AssemblyName>
+    <PackageId>Docker.DotNet.Enhanced.Ssh</PackageId>
+    <Description>A Docker.DotNet transport implementation for SSH Docker Engine connections.</Description>
+  </PropertyGroup>
+  <PropertyGroup>
+    <BundleMicrosoftNetHttpClient>true</BundleMicrosoftNetHttpClient>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="System" />
+    <Using Include="System.ComponentModel" />
+    <Using Include="System.Diagnostics" />
+    <Using Include="System.IO" />
+    <Using Include="System.Linq" />
+    <Using Include="System.Net.Http" />
+    <Using Include="System.Runtime.InteropServices" />
+    <Using Include="System.Threading" />
+    <Using Include="System.Threading.Tasks" />
+    <Using Include="Docker.DotNet.Handler.Abstractions" />
+    <Using Include="Microsoft.Extensions.Logging" />
+    <Using Include="Microsoft.Net.Http.Client" />
+  </ItemGroup>
+</Project>

@@ -42,6 +42,7 @@
     <Using Include="Docker.DotNet.LegacyHttp" />
     <Using Include="Docker.DotNet.NativeHttp" />
     <Using Include="Docker.DotNet.NPipe" />
+    <Using Include="Docker.DotNet.Ssh" />
     <Using Include="Docker.DotNet.Unix" />
     <Using Include="Microsoft.Extensions.Logging" />
     <Using Include="Microsoft.Extensions.Logging.Abstractions" />

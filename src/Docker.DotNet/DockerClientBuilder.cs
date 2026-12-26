@@ -235,6 +235,16 @@ public class DockerClientBuilder
     }
 
     /// <summary>
+    /// Selects the SSH transport.
+    /// </summary>
+    /// <param name="transportOptions">The SSH transport options.</param>
+    /// <returns>A typed builder that uses the SSH transport.</returns>
+    public DockerClientBuilder<SshTransportOptions> WithTransportOptions(SshTransportOptions transportOptions)
+    {
+        return new DockerClientBuilder<SshTransportOptions>(Ssh.DockerHandlerFactory.Instance, transportOptions, _dockerConfig, ClientOptions, Logger);
+    }
+
+    /// <summary>
     /// Selects custom transport by providing a handler factory and transport-specific options.
     /// </summary>
     /// <typeparam name="TTransportOptions">The type of transport options consumed by the custom handler factory.</typeparam>
@@ -305,7 +315,7 @@ public class DockerClientBuilder
             "tcp" or "http" or "https" => NativeHttpEnabled
                 ? NativeHttp.DockerHandlerFactory.Instance
                 : LegacyHttp.DockerHandlerFactory.Instance,
-            "ssh" => throw new SshDockerEndpointNotSupportedException(),
+            "ssh" => Ssh.DockerHandlerFactory.Instance,
             _ => throw new NotSupportedException($"The URI scheme '{scheme}' is not supported.")
         };
     }
