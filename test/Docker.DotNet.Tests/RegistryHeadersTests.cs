@@ -2,8 +2,8 @@ namespace Docker.DotNet.Tests;
 
 public sealed class RegistryHeadersTests
 {
-    // Base64url of {"password":"???~~~","serveraddress":"registry"}, which
-    // contains '/' and '+' in the standard base64 alphabet.
+    // Base64url of {"password":"???~~~","serveraddress":"registry"},
+    // which contains '/' and '+' in the standard base64 alphabet.
     private const string EncodedAuthConfig = "eyJwYXNzd29yZCI6Ij8_P35-fiIsInNlcnZlcmFkZHJlc3MiOiJyZWdpc3RyeSJ9";
 
     // Base64url of {"registry":{"password":"???~~~","serveraddress":"registry"}}.
@@ -45,19 +45,21 @@ public sealed class RegistryHeadersTests
         Assert.Equal(EncodedAuthConfigs, Assert.Single(headers.GetValues("X-Registry-Config")));
     }
 
-    // Older daemons reject the push if the header is missing.
     [Fact]
     public async Task PushImageAsync_SendsEmptyRegistryAuthHeader_WhenAuthConfigIsNull()
     {
         var headers = await SendRequestAsync(client => client.Images.PushImageAsync("x", new ImagePushParameters(), null, new Progress<JSONMessage>()));
+
+        // Older daemons reject the push if the header is missing.
         Assert.Equal("e30=", Assert.Single(headers.GetValues("X-Registry-Auth")));
     }
 
-    // The daemon replaces the credentials of the service if the header is set.
     [Fact]
     public async Task UpdateServiceAsync_DoesNotSendRegistryAuthHeader_WhenAuthConfigIsNull()
     {
         var headers = await SendRequestAsync(client => client.Swarm.UpdateServiceAsync("x", new ServiceUpdateParameters { Service = new ServiceSpec() }));
+
+        // The daemon replaces the credentials of the service if the header is set.
         Assert.False(headers.Contains("X-Registry-Auth"));
     }
 

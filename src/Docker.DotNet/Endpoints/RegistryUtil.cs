@@ -49,8 +49,7 @@ internal static class RegistryUtil
 
     private static string SerializeToBase64Url<T>(T value)
     {
-        // Docker expects the URL-safe base64 alphabet (RFC 4648, Section 5).
-        // Padding (=) needs to be kept.
+        // The daemon expects base64url with padding (RFC 4648 §5).
         return Convert.ToBase64String(DockerClient.JsonSerializer.SerializeToUtf8Bytes(value)).Replace("/", "_").Replace("+", "-");
     }
 }
