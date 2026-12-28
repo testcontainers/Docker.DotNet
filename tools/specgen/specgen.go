@@ -867,7 +867,17 @@ func reflectTypeMembers(t reflect.Type, m *CSModelType) {
 				}
 			}
 
-			if restTag, err := RestTagFromString(f.Tag.Get("rest")); err == nil && restTag.In != body {
+			restTag, err := RestTagFromString(f.Tag.Get("rest"))
+			if _, ok := f.Tag.Lookup("rest"); ok && err != nil {
+				panic(fmt.Sprintf("Failed to parse rest tag for member (%s) on type (%s): %s", f.Name, t, err))
+			}
+
+			switch restTag.In {
+			case header:
+				a := CSAttribute{Type: CSType{"System.Text.Json.Serialization", "JsonIgnore"}}
+				csProp.IsOpt = omitEmpty || !restTag.Required
+				csProp.Attributes = append(csProp.Attributes, a)
+			case query:
 				if restTag.Name == "" {
 					restTag.Name = strings.ToLower(f.Name)
 				}
@@ -898,7 +908,7 @@ func reflectTypeMembers(t reflect.Type, m *CSModelType) {
 				csProp.IsOpt = omitEmpty || !restTag.Required
 				csProp.Attributes = append(csProp.Attributes, a)
 				csProp.DefaultValue = restTag.Default
-			} else {
+			default:
 				a := CSAttribute{Type: CSType{"System.Text.Json.Serialization", "JsonPropertyName"}}
 				a.Arguments = append(a.Arguments, CSArgument{jsonName, CSInboxTypesMap[reflect.String]})
 				csProp.IsOpt = omitEmpty || omitZero || isJSONNullable(f.Type)

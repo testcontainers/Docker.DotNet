@@ -15,7 +15,7 @@ namespace Docker.DotNet.Models
         [QueryStringParameter("rollback", false)]
         public string? Rollback { get; set; }
 
-        [JsonPropertyName("RegistryAuth")]
-        public AuthConfig RegistryAuth { get; set; } = default!;
+        [JsonIgnore]
+        public AuthConfig? RegistryAuth { get; set; }
     }
 }

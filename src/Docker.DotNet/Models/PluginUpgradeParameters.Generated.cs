@@ -6,8 +6,8 @@ namespace Docker.DotNet.Models
         [QueryStringParameter("remote", true)]
         public string Remote { get; set; } = string.Empty;
 
-        [JsonPropertyName("RegistryAuth")]
-        public AuthConfig RegistryAuth { get; set; } = default!;
+        [JsonIgnore]
+        public AuthConfig? RegistryAuth { get; set; }
 
         [JsonPropertyName("Privileges")]
         public IList<PluginPrivilege>? Privileges { get; set; }

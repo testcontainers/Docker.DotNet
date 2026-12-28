@@ -78,7 +78,7 @@ namespace Docker.DotNet.Models
         [QueryStringParameter("version", false)]
         public string? Version { get; set; }
 
-        [JsonPropertyName("AuthConfigs")]
+        [JsonIgnore]
         public IDictionary<string, AuthConfig>? AuthConfigs { get; set; }
     }
 }

@@ -20,7 +20,7 @@ public interface IImageOperations
     /// </summary>
     /// <param name="contents">A readable tar stream of file contents for the build.</param>
     /// <param name="parameters">Specifics of how to perform the operation.</param>
-    /// <param name="authConfigs">Information for authenticating with the registry.</param>
+    /// <param name="authConfigs">Information for authenticating with the registry. If <see langword="null"/>, <see cref="ImageBuildParameters.AuthConfigs"/> is used.</param>
     /// <param name="headers">Additional headers to include in the HTTP request to the registry.</param>
     /// <param name="progress">Provides a delegate the receives progress updates while the operation is underway.</param>
     /// <param name="cancellationToken">When triggered, the operation will stop at the next available time, if possible.</param>
@@ -72,7 +72,7 @@ public interface IImageOperations
     /// Creates an image by either pulling it from a registry or importing it.
     /// </summary>
     /// <param name="parameters">Specifics of how to perform the operation.</param>
-    /// <param name="authConfig">Information for authenticating with the registry.</param>
+    /// <param name="authConfig">Information for authenticating with the registry. If <see langword="null"/>, <see cref="ImagesCreateParameters.RegistryAuth"/> is used.</param>
     /// <param name="progress">Provides a delegate the receives progress updates while the operation is underway.</param>
     /// <param name="cancellationToken">When triggered, the operation will stop at the next available time, if possible.</param>
     /// <remarks>
@@ -88,7 +88,7 @@ public interface IImageOperations
     /// Creates an image by either pulling it from a registry or importing it.
     /// </summary>
     /// <param name="parameters">Specifics of how to perform the operation.</param>
-    /// <param name="authConfig">Information for authenticating with the registry.</param>
+    /// <param name="authConfig">Information for authenticating with the registry. If <see langword="null"/>, <see cref="ImagesCreateParameters.RegistryAuth"/> is used.</param>
     /// <param name="headers">Additional headers to include in the HTTP request to the registry.</param>
     /// <param name="progress">Provides a delegate the receives progress updates while the operation is underway.</param>
     /// <param name="cancellationToken">When triggered, the operation will stop at the next available time, if possible.</param>
@@ -106,7 +106,7 @@ public interface IImageOperations
     /// </summary>
     /// <param name="parameters">Specifics of how to perform the operation.</param>
     /// <param name="imageStream">A readable stream that contains the image to import.</param>
-    /// <param name="authConfig">Information for authenticating with the registry.</param>
+    /// <param name="authConfig">Information for authenticating with the registry. If <see langword="null"/>, <see cref="ImagesCreateParameters.RegistryAuth"/> is used.</param>
     /// <param name="progress">Provides a delegate the receives progress updates while the operation is underway.</param>
     /// <param name="cancellationToken">When triggered, the operation will stop at the next available time, if possible.</param>
     /// <remarks>
@@ -123,7 +123,7 @@ public interface IImageOperations
     /// </summary>
     /// <param name="parameters">Specifics of how to perform the operation.</param>
     /// <param name="imageStream">A readable stream that contains the image to import.</param>
-    /// <param name="authConfig">Information for authenticating with the registry.</param>
+    /// <param name="authConfig">Information for authenticating with the registry. If <see langword="null"/>, <see cref="ImagesCreateParameters.RegistryAuth"/> is used.</param>
     /// <param name="headers">Additional headers to include in the HTTP request to the registry.</param>
     /// <param name="progress">Provides a delegate the receives progress updates while the operation is underway.</param>
     /// <param name="cancellationToken">When triggered, the operation will stop at the next available time, if possible.</param>
@@ -169,7 +169,7 @@ public interface IImageOperations
     /// </summary>
     /// <param name="name">An image name or ID.</param>
     /// <param name="parameters">Specifics of how to perform the operation.</param>
-    /// <param name="authConfig">Information for authenticating with the registry.</param>
+    /// <param name="authConfig">Information for authenticating with the registry. If <see langword="null"/>, <see cref="ImagePushParameters.RegistryAuth"/> is used.</param>
     /// <param name="progress">Provides a delegate the receives progress updates while the operation is underway.</param>
     /// <param name="cancellationToken">When triggered, the operation will stop at the next available time, if possible.</param>
     /// <remarks>

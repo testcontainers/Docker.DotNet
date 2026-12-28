@@ -2,10 +2,6 @@ namespace Docker.DotNet;
 
 internal class ImageOperations : IImageOperations
 {
-    private const string RegistryAuthHeaderKey = "X-Registry-Auth";
-
-    private const string RegistryConfigHeaderKey = "X-Registry-Config";
-
     private const string TarContentType = "application/x-tar";
 
     private const string ImportFromBodySource = "-";
@@ -54,7 +50,7 @@ internal class ImageOperations : IImageOperations
 
         var data = new BinaryRequestContent(contents, TarContentType);
 
-        return await _client.MakeRequestForStreamAsync(_client.NoErrorHandlers, HttpMethod.Post, "build", queryParameters, data, cancellationToken)
+        return await _client.MakeRequestForStreamAsync(_client.NoErrorHandlers, HttpMethod.Post, "build", queryParameters, data, RegistryUtil.RegistryConfigHeaders(null, parameters.AuthConfigs), cancellationToken)
             .ConfigureAwait(false);
     }
 
@@ -74,7 +70,7 @@ internal class ImageOperations : IImageOperations
 
         var data = new BinaryRequestContent(contents, TarContentType);
 
-        var customHeaders = RegistryConfigHeaders(authConfigs);
+        var customHeaders = RegistryUtil.RegistryConfigHeaders(authConfigs, parameters.AuthConfigs);
 
         if (headers != null)
         {
@@ -121,7 +117,7 @@ internal class ImageOperations : IImageOperations
 
         var queryParameters = new QueryString<ImagesCreateParameters>(parameters);
 
-        var customHeaders = RegistryAuthHeaders(authConfig);
+        var customHeaders = RegistryUtil.RegistryAuthHeaders(authConfig ?? parameters.RegistryAuth ?? new AuthConfig());
 
         if (headers != null)
         {
@@ -174,7 +170,7 @@ internal class ImageOperations : IImageOperations
         var queryParameters = new QueryString<ImagePushParameters>(parameters);
 
         return StreamUtil.MonitorStreamForMessagesAsync(
-            _client.MakeRequestForStreamAsync(_client.NoErrorHandlers, HttpMethod.Post, $"images/{name}/push", queryParameters, null, RegistryAuthHeaders(authConfig), cancellationToken),
+            _client.MakeRequestForStreamAsync(_client.NoErrorHandlers, HttpMethod.Post, $"images/{name}/push", queryParameters, null, RegistryUtil.RegistryAuthHeaders(authConfig ?? parameters.RegistryAuth ?? new AuthConfig()), cancellationToken),
             progress,
             cancellationToken);
     }
@@ -289,42 +285,5 @@ internal class ImageOperations : IImageOperations
             _client.MakeRequestForStreamAsync(_client.NoErrorHandlers, HttpMethod.Post, "images/load", queryParameters, content, cancellationToken),
             progress,
             cancellationToken);
-    }
-
-    private static Dictionary<string, string> RegistryAuthHeaders(AuthConfig? authConfig)
-    {
-        return new Dictionary<string, string>
-        {
-            {
-                RegistryAuthHeaderKey,
-                Convert.ToBase64String(DockerClient.JsonSerializer.SerializeToUtf8Bytes(authConfig ?? new AuthConfig())).Replace("/", "_").Replace("+", "-")
-                // This is not documented in Docker API but from source code (https://github.com/docker/docker-ce/blob/10e40bd1548f69354a803a15fde1b672cc024b91/components/cli/cli/command/registry.go#L47)
-                // and from multiple internet sources it has to be base64-url-safe.
-                // See RFC 4648 Section 5. Padding (=) needs to be kept.
-            }
-        };
-    }
-
-    private static Dictionary<string, string> RegistryConfigHeaders(IEnumerable<AuthConfig>? authConfigs)
-    {
-        var registryAuthConfigurations = new Dictionary<string, AuthConfig>();
-
-        foreach (var registryAuthConfiguration in authConfigs ?? Array.Empty<AuthConfig>())
-        {
-            var registryAddress = registryAuthConfiguration.ServerAddress;
-
-            if (registryAddress is not null && registryAddress.Length > 0)
-            {
-                registryAuthConfigurations[registryAddress] = registryAuthConfiguration;
-            }
-        }
-
-        return new Dictionary<string, string>
-        {
-            {
-                RegistryConfigHeaderKey,
-                Convert.ToBase64String(DockerClient.JsonSerializer.SerializeToUtf8Bytes(registryAuthConfigurations))
-            }
-        };
     }
 }

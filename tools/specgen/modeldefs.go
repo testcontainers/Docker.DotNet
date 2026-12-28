@@ -40,7 +40,7 @@ type ImageBuildParameters struct {
 	Platform       string                         `rest:"query"`
 	Outputs        string                         `rest:"query"`
 	Version        string                         `rest:"query"`
-	AuthConfigs    map[string]registry.AuthConfig `rest:"headers,X-Registry-Config"`
+	AuthConfigs    map[string]registry.AuthConfig `rest:"header,X-Registry-Config"`
 }
 
 // CommitContainerChangesParameters for POST /commit
@@ -212,7 +212,7 @@ type ImagesCreateParameters struct {
 	Message      string              `rest:"query"`
 	Changes      []string            `rest:"query"`
 	Platform     string              `rest:"query"`
-	RegistryAuth registry.AuthConfig `rest:"headers,X-Registry-Auth"`
+	RegistryAuth registry.AuthConfig `rest:"header,X-Registry-Auth"`
 }
 
 // ImagesListParameters for GET /images/json
@@ -251,7 +251,7 @@ type ImageDeleteParameters struct {
 type ImagePushParameters struct {
 	Tag          string              `rest:"query"`
 	Platform     string              `rest:"query"`
-	RegistryAuth registry.AuthConfig `rest:"headers,X-Registry-Auth"`
+	RegistryAuth registry.AuthConfig `rest:"header,X-Registry-Auth"`
 }
 
 // ImageTagParameters for POST /images/(id)/tag
@@ -284,7 +284,7 @@ type PluginGetPrivilegeParameters struct {
 type PluginInstallParameters struct {
 	Remote       string              `rest:"query,remote,required"`
 	Name         string              `rest:"query"`
-	RegistryAuth registry.AuthConfig `rest:"headers,X-Registry-Auth"`
+	RegistryAuth registry.AuthConfig `rest:"header,X-Registry-Auth"`
 	Privileges   plugin.Privileges   `rest:"body,,required"`
 }
 
@@ -306,7 +306,7 @@ type PluginDisableParameters struct {
 // PluginUpgradeParameters for POST /plugins/(name)/upgrade
 type PluginUpgradeParameters struct {
 	Remote       string              `rest:"query,remote,required"`
-	RegistryAuth registry.AuthConfig `rest:"headers,X-Registry-Auth"`
+	RegistryAuth registry.AuthConfig `rest:"header,X-Registry-Auth"`
 	Privileges   plugin.Privileges   `rest:"body,,required"`
 }
 
@@ -399,7 +399,7 @@ type MessageResponse struct {
 // ServiceCreateParameters for POST /services/create
 type ServiceCreateParameters struct {
 	Service      swarm.ServiceSpec   `rest:"body,service,required"`
-	RegistryAuth registry.AuthConfig `rest:"headers,X-Registry-Auth"`
+	RegistryAuth registry.AuthConfig `rest:"header,X-Registry-Auth"`
 }
 
 // ServiceListParameters for GET /services
@@ -414,7 +414,7 @@ type ServiceUpdateParameters struct {
 	Version          int64               `rest:"query,version,required"`
 	RegistryAuthFrom string              `rest:"query"`
 	Rollback         string              `rest:"query"`
-	RegistryAuth     registry.AuthConfig `rest:"headers,X-Registry-Auth"`
+	RegistryAuth     registry.AuthConfig `rest:"header,X-Registry-Auth"`
 }
 
 // ServiceLogsParameters for GET /services/(id)/logs
