@@ -91,7 +91,7 @@ public class DockerDaemonRoundtripBenchmarks
         var parameters = new ImagesCreateParameters();
         parameters.FromImage = _imageReference;
 
-        await _client.Images.CreateImageAsync(parameters, new AuthConfig(), new Progress<JSONMessage>(_ => { }), CancellationToken.None)
+        await _client.Images.CreateImageAsync(parameters, new Progress<JSONMessage>(_ => { }), CancellationToken.None)
             .ConfigureAwait(false);
     }
 

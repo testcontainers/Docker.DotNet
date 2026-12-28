@@ -18,6 +18,34 @@ public interface IImageOperations
     /// <summary>
     /// Builds an image from a tar archive that contains a Dockerfile.
     /// </summary>
+    /// <param name="parameters">Specifics of how to perform the operation.</param>
+    /// <param name="contents">A readable tar stream of file contents for the build.</param>
+    /// <param name="headers">Additional headers to include in the HTTP request to the registry.</param>
+    /// <param name="progress">Provides a delegate the receives progress updates while the operation is underway.</param>
+    /// <param name="cancellationToken">When triggered, the operation will stop at the next available time, if possible.</param>
+    /// <remarks>
+    /// The Dockerfile specifies how the image is built from the tar archive. It is typically in the
+    /// archive's root, but can be at a different path or have a different name by setting the <c>dockerfile</c>
+    /// parameter. See the Dockerfile reference for more information.
+    /// <br/>
+    /// The Docker daemon performs a preliminary validation of the Dockerfile before starting the build,
+    /// and returns an error if the syntax is incorrect. After that, each instruction is run one-by-one until
+    /// the ID of the new image is output.
+    /// <br/>
+    /// The build is canceled if the client drops the connection by quitting or being killed.
+    /// <br/>
+    /// Set <see cref="ImageBuildParameters.AuthConfigs"/> to authenticate with the registries.
+    /// <br/>
+    /// The equivalent commands in the Docker CLI are <c>docker build</c> and <c>docker image build</c>.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">One or more of the inputs was <see langword="null"/>.</exception>
+    /// <exception cref="DockerApiException">The input is invalid or the daemon experienced an error.</exception>
+    /// <exception cref="HttpRequestException">The request failed due to an underlying issue such as network connectivity, DNS failure, server certificate validation or timeout.</exception>
+    Task BuildImageFromDockerfileAsync(ImageBuildParameters parameters, Stream contents, IDictionary<string, string>? headers, IProgress<JSONMessage> progress, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Builds an image from a tar archive that contains a Dockerfile.
+    /// </summary>
     /// <param name="contents">A readable tar stream of file contents for the build.</param>
     /// <param name="parameters">Specifics of how to perform the operation.</param>
     /// <param name="authConfigs">Information for authenticating with the registry. If <see langword="null"/>, <see cref="ImageBuildParameters.AuthConfigs"/> is used.</param>
@@ -42,6 +70,7 @@ public interface IImageOperations
     /// <exception cref="ArgumentNullException">One or more of the inputs was <see langword="null"/>.</exception>
     /// <exception cref="DockerApiException">The input is invalid or the daemon experienced an error.</exception>
     /// <exception cref="HttpRequestException">The request failed due to an underlying issue such as network connectivity, DNS failure, server certificate validation or timeout.</exception>
+    [Obsolete("Use 'Task BuildImageFromDockerfileAsync(ImageBuildParameters parameters, Stream contents, IDictionary<string, string>? headers, IProgress<JSONMessage> progress, CancellationToken cancellationToken)' and set ImageBuildParameters.AuthConfigs instead.")]
     Task BuildImageFromDockerfileAsync(ImageBuildParameters parameters, Stream contents, IEnumerable<AuthConfig>? authConfigs, IDictionary<string, string>? headers, IProgress<JSONMessage> progress,  CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -65,8 +94,44 @@ public interface IImageOperations
     /// <exception cref="ArgumentNullException">One or more of the inputs was <see langword="null"/>.</exception>
     /// <exception cref="DockerApiException">The input is invalid or the daemon experienced an error.</exception>
     /// <exception cref="HttpRequestException">The request failed due to an underlying issue such as network connectivity, DNS failure, server certificate validation or timeout.</exception>
-    [Obsolete("This method does not wait for build to complete. Use new BuildImageFromDockerfileAsync(contents, parameters, authConfigs, headers, progress, cancellationToken,  instead.)", false)]
+    [Obsolete("This method does not wait for build to complete. Use 'Task BuildImageFromDockerfileAsync(ImageBuildParameters parameters, Stream contents, IDictionary<string, string>? headers, IProgress<JSONMessage> progress, CancellationToken cancellationToken)' instead.")]
     Task<Stream> BuildImageFromDockerfileAsync(Stream contents, ImageBuildParameters parameters, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Creates an image by either pulling it from a registry or importing it.
+    /// </summary>
+    /// <param name="parameters">Specifics of how to perform the operation.</param>
+    /// <param name="progress">Provides a delegate the receives progress updates while the operation is underway.</param>
+    /// <param name="cancellationToken">When triggered, the operation will stop at the next available time, if possible.</param>
+    /// <remarks>
+    /// Set <see cref="ImagesCreateParameters.RegistryAuth"/> to authenticate with the registry.
+    /// <br/>
+    /// The equivalent commands in the Docker CLI are <c>docker pull</c> and <c>docker image pull</c>.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">One or more of the inputs was <see langword="null"/>.</exception>
+    /// <exception cref="DockerApiException">The repository does not exist, the repository only allows read access for the
+    /// current auth status, the input is invalid, or the daemon experienced an error.</exception>
+    /// <exception cref="HttpRequestException">The request failed due to an underlying issue such as network connectivity, DNS failure, server certificate validation or timeout.</exception>
+    Task CreateImageAsync(ImagesCreateParameters parameters, IProgress<JSONMessage> progress, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Creates an image by either pulling it from a registry or importing it.
+    /// </summary>
+    /// <param name="parameters">Specifics of how to perform the operation.</param>
+    /// <param name="progress">Provides a delegate the receives progress updates while the operation is underway.</param>
+    /// <param name="imageStream">A readable stream that contains the image to import. If <see langword="null"/>, <see cref="ImagesCreateParameters.FromImage"/> or <see cref="ImagesCreateParameters.FromSrc"/> is used.</param>
+    /// <param name="headers">Additional headers to include in the HTTP request to the registry.</param>
+    /// <param name="cancellationToken">When triggered, the operation will stop at the next available time, if possible.</param>
+    /// <remarks>
+    /// Set <see cref="ImagesCreateParameters.RegistryAuth"/> to authenticate with the registry.
+    /// <br/>
+    /// The equivalent commands in the Docker CLI are <c>docker pull</c>, <c>docker image pull</c>, and <c>docker import</c>.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">One or more of the inputs was <see langword="null"/>.</exception>
+    /// <exception cref="DockerApiException">The repository does not exist, the repository only allows read access for the
+    /// current auth status, the input is invalid, or the daemon experienced an error.</exception>
+    /// <exception cref="HttpRequestException">The request failed due to an underlying issue such as network connectivity, DNS failure, server certificate validation or timeout.</exception>
+    Task CreateImageAsync(ImagesCreateParameters parameters, IProgress<JSONMessage> progress, Stream? imageStream, IDictionary<string, string>? headers, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Creates an image by either pulling it from a registry or importing it.
@@ -82,6 +147,7 @@ public interface IImageOperations
     /// current auth status, the input is invalid, or the daemon experienced an error.</exception>
     /// </remarks>
     /// <exception cref="HttpRequestException">The request failed due to an underlying issue such as network connectivity, DNS failure, server certificate validation or timeout.</exception>
+    [Obsolete("Use 'Task CreateImageAsync(ImagesCreateParameters parameters, IProgress<JSONMessage> progress, CancellationToken cancellationToken)' and set ImagesCreateParameters.RegistryAuth instead.")]
     Task CreateImageAsync(ImagesCreateParameters parameters, AuthConfig? authConfig, IProgress<JSONMessage> progress, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -99,6 +165,7 @@ public interface IImageOperations
     /// current auth status, the input is invalid, or the daemon experienced an error.</exception>
     /// </remarks>
     /// <exception cref="HttpRequestException">The request failed due to an underlying issue such as network connectivity, DNS failure, server certificate validation or timeout.</exception>
+    [Obsolete("Use 'Task CreateImageAsync(ImagesCreateParameters parameters, IProgress<JSONMessage> progress, Stream? imageStream, IDictionary<string, string>? headers, CancellationToken cancellationToken)' and set ImagesCreateParameters.RegistryAuth instead.")]
     Task CreateImageAsync(ImagesCreateParameters parameters, AuthConfig? authConfig, IDictionary<string, string>? headers, IProgress<JSONMessage> progress, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -116,6 +183,7 @@ public interface IImageOperations
     /// current auth status, the input is invalid, or the daemon experienced an error.</exception>
     /// </remarks>
     /// <exception cref="HttpRequestException">The request failed due to an underlying issue such as network connectivity, DNS failure, server certificate validation or timeout.</exception>
+    [Obsolete("Use 'Task CreateImageAsync(ImagesCreateParameters parameters, IProgress<JSONMessage> progress, Stream? imageStream, IDictionary<string, string>? headers, CancellationToken cancellationToken)' and set ImagesCreateParameters.RegistryAuth instead.")]
     Task CreateImageAsync(ImagesCreateParameters parameters, Stream? imageStream, AuthConfig? authConfig, IProgress<JSONMessage> progress, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -134,6 +202,7 @@ public interface IImageOperations
     /// current auth status, the input is invalid, or the daemon experienced an error.</exception>
     /// </remarks>
     /// <exception cref="HttpRequestException">The request failed due to an underlying issue such as network connectivity, DNS failure, server certificate validation or timeout.</exception>
+    [Obsolete("Use 'Task CreateImageAsync(ImagesCreateParameters parameters, IProgress<JSONMessage> progress, Stream? imageStream, IDictionary<string, string>? headers, CancellationToken cancellationToken)' and set ImagesCreateParameters.RegistryAuth instead.")]
     Task CreateImageAsync(ImagesCreateParameters parameters, Stream? imageStream, AuthConfig? authConfig, IDictionary<string, string>? headers, IProgress<JSONMessage> progress, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -169,6 +238,29 @@ public interface IImageOperations
     /// </summary>
     /// <param name="name">An image name or ID.</param>
     /// <param name="parameters">Specifics of how to perform the operation.</param>
+    /// <param name="progress">Provides a delegate the receives progress updates while the operation is underway.</param>
+    /// <param name="cancellationToken">When triggered, the operation will stop at the next available time, if possible.</param>
+    /// <remarks>
+    /// If you wish to push an image on to a private registry, that image must already have a tag which
+    /// references that registry. For example {registry.example.com/myimage:latest}.
+    /// <br/>
+    /// The push is cancelled if the HTTP connection is closed.
+    /// <br/>
+    /// Set <see cref="ImagePushParameters.RegistryAuth"/> to authenticate with the registry.
+    /// <br/>
+    /// The equivalent commands in the Docker CLI are <c>docker push</c> and <c>docker image push</c>.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">One or more of the inputs was <see langword="null"/>.</exception>
+    /// <exception cref="DockerImageNotFoundException">No such image was found.</exception>
+    /// <exception cref="DockerApiException">The input is invalid or the daemon experienced an error.</exception>
+    /// <exception cref="HttpRequestException">The request failed due to an underlying issue such as network connectivity, DNS failure, server certificate validation or timeout.</exception>
+    Task PushImageAsync(string name, ImagePushParameters parameters, IProgress<JSONMessage> progress, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Pushes an image to a registry.
+    /// </summary>
+    /// <param name="name">An image name or ID.</param>
+    /// <param name="parameters">Specifics of how to perform the operation.</param>
     /// <param name="authConfig">Information for authenticating with the registry. If <see langword="null"/>, <see cref="ImagePushParameters.RegistryAuth"/> is used.</param>
     /// <param name="progress">Provides a delegate the receives progress updates while the operation is underway.</param>
     /// <param name="cancellationToken">When triggered, the operation will stop at the next available time, if possible.</param>
@@ -184,6 +276,7 @@ public interface IImageOperations
     /// <exception cref="DockerImageNotFoundException">No such image was found.</exception>
     /// <exception cref="DockerApiException">The input is invalid or the daemon experienced an error.</exception>
     /// <exception cref="HttpRequestException">The request failed due to an underlying issue such as network connectivity, DNS failure, server certificate validation or timeout.</exception>
+    [Obsolete("Use 'Task PushImageAsync(string name, ImagePushParameters parameters, IProgress<JSONMessage> progress, CancellationToken cancellationToken)' and set ImagePushParameters.RegistryAuth instead.")]
     Task PushImageAsync(string name, ImagePushParameters parameters, AuthConfig? authConfig, IProgress<JSONMessage> progress, CancellationToken cancellationToken = default);
 
     /// <summary>

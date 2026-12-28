@@ -17,7 +17,8 @@ public class IVolumeOperationsTests
     {
         const string volumeName = "docker-dotnet-test-volume";
 
-        await _testFixture.DockerClient.Volumes.CreateAsync(new VolumesCreateParameters
+        await _testFixture.DockerClient.Volumes.CreateAsync(
+            new VolumesCreateParameters
             {
                 Name = volumeName,
             },
@@ -25,7 +26,8 @@ public class IVolumeOperationsTests
 
         try
         {
-            var response = await _testFixture.DockerClient.Volumes.ListAsync(new VolumesListParameters
+            var response = await _testFixture.DockerClient.Volumes.ListAsync(
+                new VolumesListParameters
                 {
                     Filters = new Dictionary<string, IDictionary<string, bool>>(),
                 },
