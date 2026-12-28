@@ -54,6 +54,11 @@ internal class ImageOperations : IImageOperations
             .ConfigureAwait(false);
     }
 
+    public Task BuildImageFromDockerfileAsync(ImageBuildParameters parameters, Stream contents, IDictionary<string, string>? headers, IProgress<JSONMessage> progress, CancellationToken cancellationToken = default)
+    {
+        return BuildImageFromDockerfileAsync(parameters, contents, null, headers, progress, cancellationToken);
+    }
+
     public Task BuildImageFromDockerfileAsync(ImageBuildParameters parameters, Stream contents, IEnumerable<AuthConfig>? authConfigs, IDictionary<string, string>? headers, IProgress<JSONMessage> progress, CancellationToken cancellationToken = default)
     {
         if (contents == null)
@@ -84,6 +89,16 @@ internal class ImageOperations : IImageOperations
             _client.MakeRequestForRawResponseAsync(HttpMethod.Post, "build", queryParameters, data, customHeaders, cancellationToken),
             progress,
             cancellationToken);
+    }
+
+    public Task CreateImageAsync(ImagesCreateParameters parameters, IProgress<JSONMessage> progress, CancellationToken cancellationToken = default)
+    {
+        return CreateImageAsync(parameters, progress, null, null, cancellationToken);
+    }
+
+    public Task CreateImageAsync(ImagesCreateParameters parameters, IProgress<JSONMessage> progress, Stream? imageStream, IDictionary<string, string>? headers, CancellationToken cancellationToken = default)
+    {
+        return CreateImageAsync(parameters, imageStream, null, headers, progress, cancellationToken);
     }
 
     public Task CreateImageAsync(ImagesCreateParameters parameters, AuthConfig? authConfig, IProgress<JSONMessage> progress, CancellationToken cancellationToken = default)
@@ -153,6 +168,11 @@ internal class ImageOperations : IImageOperations
 
         return await _client.MakeRequestAsync<ImageHistoryResponse[]>([NoSuchImageHandler], HttpMethod.Get, $"images/{name}/history", cancellationToken)
             .ConfigureAwait(false);
+    }
+
+    public Task PushImageAsync(string name, ImagePushParameters parameters, IProgress<JSONMessage> progress, CancellationToken cancellationToken = default)
+    {
+        return PushImageAsync(name, parameters, null, progress, cancellationToken);
     }
 
     public Task PushImageAsync(string name, ImagePushParameters parameters, AuthConfig? authConfig, IProgress<JSONMessage> progress, CancellationToken cancellationToken = default)

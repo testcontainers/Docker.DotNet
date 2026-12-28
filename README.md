@@ -182,8 +182,7 @@ IList<ContainerListResponse> containers = await client.Containers.ListContainers
 
 #### Example: Create an image by pulling from Docker Registry
 
-The code below pulls `fedora/memcached` image to your Docker instance using your Docker Hub account. You can
-anonymously download the image as well by passing `null` instead of `AuthConfig` object:
+The code below pulls `fedora/memcached` image to your Docker instance using your Docker Hub account. You can anonymously download the image as well by not setting `RegistryAuth`:
 
 ```csharp
 await client.Images.CreateImageAsync(
@@ -191,12 +190,11 @@ await client.Images.CreateImageAsync(
     {
         FromImage = "fedora/memcached",
         Tag = "alpha",
-    },
-    new AuthConfig
-    {
-        Email = "test@example.com",
-        Username = "test",
-        Password = "pa$$w0rd"
+        RegistryAuth = new AuthConfig
+        {
+            Username = "test",
+            Password = "pa$$w0rd"
+        }
     },
     new Progress<JSONMessage>());
 ```

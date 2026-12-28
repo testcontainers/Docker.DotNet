@@ -13,20 +13,26 @@ public sealed class RegistryHeadersTests
 
     public static TheoryData<Func<IDockerClient, Task>> RegistryAuthRequests =>
     [
-        new(client => client.Images.CreateImageAsync(new ImagesCreateParameters { RegistryAuth = AuthConfig }, null, new Progress<JSONMessage>())) { Label = "create image, property" },
-        new(client => client.Images.CreateImageAsync(new ImagesCreateParameters { RegistryAuth = new AuthConfig() }, AuthConfig, new Progress<JSONMessage>())) { Label = "create image, argument over property" },
-        new(client => client.Images.PushImageAsync("x", new ImagePushParameters { RegistryAuth = AuthConfig }, null, new Progress<JSONMessage>())) { Label = "push image, property" },
-        new(client => client.Images.PushImageAsync("x", new ImagePushParameters { RegistryAuth = new AuthConfig() }, AuthConfig, new Progress<JSONMessage>())) { Label = "push image, argument over property" },
+        new(client => client.Images.CreateImageAsync(new ImagesCreateParameters { RegistryAuth = AuthConfig }, new Progress<JSONMessage>())) { Label = "create image, property" },
+        new(client => client.Images.CreateImageAsync(new ImagesCreateParameters { RegistryAuth = new AuthConfig() }, new Progress<JSONMessage>(), null, new Dictionary<string, string> { ["X-Registry-Auth"] = EncodedAuthConfig })) { Label = "create image, header over property" },
+        new(client => client.Images.PushImageAsync("x", new ImagePushParameters { RegistryAuth = AuthConfig }, new Progress<JSONMessage>())) { Label = "push image, property" },
         new(client => client.Plugin.InstallPluginAsync(new PluginInstallParameters { RegistryAuth = AuthConfig, Privileges = [] }, new Progress<JSONMessage>())) { Label = "install plugin" },
         new(client => client.Plugin.UpgradePluginAsync("x", new PluginUpgradeParameters { RegistryAuth = AuthConfig, Privileges = [] })) { Label = "upgrade plugin" },
         new(client => client.Swarm.CreateServiceAsync(new ServiceCreateParameters { RegistryAuth = AuthConfig, Service = new ServiceSpec() })) { Label = "create service" },
-        new(client => client.Swarm.UpdateServiceAsync("x", new ServiceUpdateParameters { RegistryAuth = AuthConfig, Service = new ServiceSpec() })) { Label = "update service" }
+        new(client => client.Swarm.UpdateServiceAsync("x", new ServiceUpdateParameters { RegistryAuth = AuthConfig, Service = new ServiceSpec() })) { Label = "update service" },
+#pragma warning disable CS0618
+        new(client => client.Images.CreateImageAsync(new ImagesCreateParameters { RegistryAuth = new AuthConfig() }, AuthConfig, new Progress<JSONMessage>())) { Label = "create image, argument over property" },
+        new(client => client.Images.PushImageAsync("x", new ImagePushParameters { RegistryAuth = new AuthConfig() }, AuthConfig, new Progress<JSONMessage>())) { Label = "push image, argument over property" }
+#pragma warning restore CS0618
     ];
 
     public static TheoryData<Func<IDockerClient, Task>> RegistryConfigRequests =>
     [
-        new(client => client.Images.BuildImageFromDockerfileAsync(new ImageBuildParameters { AuthConfigs = new Dictionary<string, AuthConfig> { ["registry"] = AuthConfig } }, Stream.Null, null, null, new Progress<JSONMessage>())) { Label = "build image, property" },
+        new(client => client.Images.BuildImageFromDockerfileAsync(new ImageBuildParameters { AuthConfigs = new Dictionary<string, AuthConfig> { ["registry"] = AuthConfig } }, Stream.Null, null, new Progress<JSONMessage>())) { Label = "build image, property" },
+        new(client => client.Images.BuildImageFromDockerfileAsync(new ImageBuildParameters { AuthConfigs = new Dictionary<string, AuthConfig>() }, Stream.Null, new Dictionary<string, string> { ["X-Registry-Config"] = EncodedAuthConfigs }, new Progress<JSONMessage>())) { Label = "build image, header over property" },
+#pragma warning disable CS0618
         new(client => client.Images.BuildImageFromDockerfileAsync(new ImageBuildParameters { AuthConfigs = new Dictionary<string, AuthConfig>() }, Stream.Null, [AuthConfig], null, new Progress<JSONMessage>())) { Label = "build image, argument over property" }
+#pragma warning restore CS0618
     ];
 
     [Theory]
@@ -48,7 +54,7 @@ public sealed class RegistryHeadersTests
     [Fact]
     public async Task PushImageAsync_SendsEmptyRegistryAuthHeader_WhenAuthConfigIsNull()
     {
-        var headers = await SendRequestAsync(client => client.Images.PushImageAsync("x", new ImagePushParameters(), null, new Progress<JSONMessage>()));
+        var headers = await SendRequestAsync(client => client.Images.PushImageAsync("x", new ImagePushParameters(), new Progress<JSONMessage>()));
 
         // Older daemons reject the push if the header is missing.
         Assert.Equal("e30=", Assert.Single(headers.GetValues("X-Registry-Auth")));

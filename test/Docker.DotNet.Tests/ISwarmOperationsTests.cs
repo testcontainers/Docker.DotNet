@@ -17,43 +17,51 @@ public class ISwarmOperationsTests
     {
         var serviceName = $"service1-{Guid.NewGuid().ToString().Substring(1, 10)}";
 
-        var firstServiceId = (await _testFixture.DockerClient.Swarm.CreateServiceAsync(new ServiceCreateParameters
-        {
-            Service = new ServiceSpec
+        var firstServiceId = (await _testFixture.DockerClient.Swarm.CreateServiceAsync(
+            new ServiceCreateParameters
             {
-                Name = serviceName,
-                TaskTemplate = new TaskSpec { ContainerSpec = new ContainerSpec { Image = _testFixture.Image.ID } }
-            }
-        }, TestContext.Current.CancellationToken)).ID;
-
-        var secondServiceId = (await _testFixture.DockerClient.Swarm.CreateServiceAsync(new ServiceCreateParameters
-        {
-            Service = new ServiceSpec
-            {
-                Name = $"service2-{Guid.NewGuid().ToString().Substring(1, 10)}",
-                TaskTemplate = new TaskSpec { ContainerSpec = new ContainerSpec { Image = _testFixture.Image.ID } }
-            }
-        }, TestContext.Current.CancellationToken)).ID;
-
-        var thirdServiceId = (await _testFixture.DockerClient.Swarm.CreateServiceAsync(new ServiceCreateParameters
-        {
-            Service = new ServiceSpec
-            {
-                Name = $"service3-{Guid.NewGuid().ToString().Substring(1, 10)}",
-                TaskTemplate = new TaskSpec { ContainerSpec = new ContainerSpec { Image = _testFixture.Image.ID } }
-            }
-        }, TestContext.Current.CancellationToken)).ID;
-
-        var services = await _testFixture.DockerClient.Swarm.ListServicesAsync(new ServiceListParameters
-        {
-            Filters = new Dictionary<string, IDictionary<string, bool>>
-            {
-                ["name"] = new Dictionary<string, bool>
+                Service = new ServiceSpec
                 {
-                    [serviceName] = true
+                    Name = serviceName,
+                    TaskTemplate = new TaskSpec { ContainerSpec = new ContainerSpec { Image = _testFixture.Image.ID } }
                 }
-            }
-        }, CancellationToken.None);
+            },
+            TestContext.Current.CancellationToken)).ID;
+
+        var secondServiceId = (await _testFixture.DockerClient.Swarm.CreateServiceAsync(
+            new ServiceCreateParameters
+            {
+                Service = new ServiceSpec
+                {
+                    Name = $"service2-{Guid.NewGuid().ToString().Substring(1, 10)}",
+                    TaskTemplate = new TaskSpec { ContainerSpec = new ContainerSpec { Image = _testFixture.Image.ID } }
+                }
+            },
+            TestContext.Current.CancellationToken)).ID;
+
+        var thirdServiceId = (await _testFixture.DockerClient.Swarm.CreateServiceAsync(
+            new ServiceCreateParameters
+            {
+                Service = new ServiceSpec
+                {
+                    Name = $"service3-{Guid.NewGuid().ToString().Substring(1, 10)}",
+                    TaskTemplate = new TaskSpec { ContainerSpec = new ContainerSpec { Image = _testFixture.Image.ID } }
+                }
+            },
+            TestContext.Current.CancellationToken)).ID;
+
+        var services = await _testFixture.DockerClient.Swarm.ListServicesAsync(
+            new ServiceListParameters
+            {
+                Filters = new Dictionary<string, IDictionary<string, bool>>
+                {
+                    ["name"] = new Dictionary<string, bool>
+                    {
+                        [serviceName] = true
+                    }
+                }
+            },
+            CancellationToken.None);
 
         Assert.Single(services);
 
@@ -65,43 +73,51 @@ public class ISwarmOperationsTests
     [Fact]
     public async Task GetFilteredServicesById_Succeeds()
     {
-        var firstServiceId = (await _testFixture.DockerClient.Swarm.CreateServiceAsync(new ServiceCreateParameters
-        {
-            Service = new ServiceSpec
+        var firstServiceId = (await _testFixture.DockerClient.Swarm.CreateServiceAsync(
+            new ServiceCreateParameters
             {
-                Name = $"service1-{Guid.NewGuid().ToString().Substring(1, 10)}",
-                TaskTemplate = new TaskSpec { ContainerSpec = new ContainerSpec { Image = _testFixture.Image.ID } }
-            }
-        }, TestContext.Current.CancellationToken)).ID;
-
-        var secondServiceId = (await _testFixture.DockerClient.Swarm.CreateServiceAsync(new ServiceCreateParameters
-        {
-            Service = new ServiceSpec
-            {
-                Name = $"service2-{Guid.NewGuid().ToString().Substring(1, 10)}",
-                TaskTemplate = new TaskSpec { ContainerSpec = new ContainerSpec { Image = _testFixture.Image.ID } }
-            }
-        }, TestContext.Current.CancellationToken)).ID;
-
-        var thirdServiceId = (await _testFixture.DockerClient.Swarm.CreateServiceAsync(new ServiceCreateParameters
-        {
-            Service = new ServiceSpec
-            {
-                Name = $"service3-{Guid.NewGuid().ToString().Substring(1, 10)}",
-                TaskTemplate = new TaskSpec { ContainerSpec = new ContainerSpec { Image = _testFixture.Image.ID } }
-            }
-        }, TestContext.Current.CancellationToken)).ID;
-
-        var services = await _testFixture.DockerClient.Swarm.ListServicesAsync(new ServiceListParameters
-        {
-            Filters = new Dictionary<string, IDictionary<string, bool>>
-            {
-                ["id"] = new Dictionary<string, bool>
+                Service = new ServiceSpec
                 {
-                    [firstServiceId] = true
+                    Name = $"service1-{Guid.NewGuid().ToString().Substring(1, 10)}",
+                    TaskTemplate = new TaskSpec { ContainerSpec = new ContainerSpec { Image = _testFixture.Image.ID } }
                 }
-            }
-        }, CancellationToken.None);
+            },
+            TestContext.Current.CancellationToken)).ID;
+
+        var secondServiceId = (await _testFixture.DockerClient.Swarm.CreateServiceAsync(
+            new ServiceCreateParameters
+            {
+                Service = new ServiceSpec
+                {
+                    Name = $"service2-{Guid.NewGuid().ToString().Substring(1, 10)}",
+                    TaskTemplate = new TaskSpec { ContainerSpec = new ContainerSpec { Image = _testFixture.Image.ID } }
+                }
+            },
+            TestContext.Current.CancellationToken)).ID;
+
+        var thirdServiceId = (await _testFixture.DockerClient.Swarm.CreateServiceAsync(
+            new ServiceCreateParameters
+            {
+                Service = new ServiceSpec
+                {
+                    Name = $"service3-{Guid.NewGuid().ToString().Substring(1, 10)}",
+                    TaskTemplate = new TaskSpec { ContainerSpec = new ContainerSpec { Image = _testFixture.Image.ID } }
+                }
+            },
+            TestContext.Current.CancellationToken)).ID;
+
+        var services = await _testFixture.DockerClient.Swarm.ListServicesAsync(
+            new ServiceListParameters
+            {
+                Filters = new Dictionary<string, IDictionary<string, bool>>
+                {
+                    ["id"] = new Dictionary<string, bool>
+                    {
+                        [firstServiceId] = true
+                    }
+                }
+            },
+            CancellationToken.None);
 
         Assert.Single(services);
 
@@ -115,32 +131,38 @@ public class ISwarmOperationsTests
     {
         var initialServiceCount = (await _testFixture.DockerClient.Swarm.ListServicesAsync(cancellationToken: CancellationToken.None)).Count();
 
-        var firstServiceId = (await _testFixture.DockerClient.Swarm.CreateServiceAsync(new ServiceCreateParameters
-        {
-            Service = new ServiceSpec
+        var firstServiceId = (await _testFixture.DockerClient.Swarm.CreateServiceAsync(
+            new ServiceCreateParameters
             {
-                Name = $"service1-{Guid.NewGuid().ToString().Substring(1, 10)}",
-                TaskTemplate = new TaskSpec { ContainerSpec = new ContainerSpec { Image = _testFixture.Image.ID } }
-            }
-        }, TestContext.Current.CancellationToken)).ID;
+                Service = new ServiceSpec
+                {
+                    Name = $"service1-{Guid.NewGuid().ToString().Substring(1, 10)}",
+                    TaskTemplate = new TaskSpec { ContainerSpec = new ContainerSpec { Image = _testFixture.Image.ID } }
+                }
+            },
+            TestContext.Current.CancellationToken)).ID;
 
-        var secondServiceId = (await _testFixture.DockerClient.Swarm.CreateServiceAsync(new ServiceCreateParameters
-        {
-            Service = new ServiceSpec
+        var secondServiceId = (await _testFixture.DockerClient.Swarm.CreateServiceAsync(
+            new ServiceCreateParameters
             {
-                Name = $"service2-{Guid.NewGuid().ToString().Substring(1, 10)}",
-                TaskTemplate = new TaskSpec { ContainerSpec = new ContainerSpec { Image = _testFixture.Image.ID } }
-            }
-        }, TestContext.Current.CancellationToken)).ID;
+                Service = new ServiceSpec
+                {
+                    Name = $"service2-{Guid.NewGuid().ToString().Substring(1, 10)}",
+                    TaskTemplate = new TaskSpec { ContainerSpec = new ContainerSpec { Image = _testFixture.Image.ID } }
+                }
+            },
+            TestContext.Current.CancellationToken)).ID;
 
-        var thirdServiceId = (await _testFixture.DockerClient.Swarm.CreateServiceAsync(new ServiceCreateParameters
-        {
-            Service = new ServiceSpec
+        var thirdServiceId = (await _testFixture.DockerClient.Swarm.CreateServiceAsync(
+            new ServiceCreateParameters
             {
-                Name = $"service3-{Guid.NewGuid().ToString().Substring(1, 10)}",
-                TaskTemplate = new TaskSpec { ContainerSpec = new ContainerSpec { Image = _testFixture.Image.ID } }
-            }
-        }, TestContext.Current.CancellationToken)).ID;
+                Service = new ServiceSpec
+                {
+                    Name = $"service3-{Guid.NewGuid().ToString().Substring(1, 10)}",
+                    TaskTemplate = new TaskSpec { ContainerSpec = new ContainerSpec { Image = _testFixture.Image.ID } }
+                }
+            },
+            TestContext.Current.CancellationToken)).ID;
 
         var services = await _testFixture.DockerClient.Swarm.ListServicesAsync(cancellationToken: CancellationToken.None);
 
@@ -158,21 +180,27 @@ public class ISwarmOperationsTests
         var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(_testFixture.Cts.Token, cts.Token);
 
         var serviceName = $"service-withLogs-{Guid.NewGuid().ToString().Substring(1, 10)}";
-        var serviceId = (await _testFixture.DockerClient.Swarm.CreateServiceAsync(new ServiceCreateParameters
-        {
-            Service = new ServiceSpec
+        var serviceId = (await _testFixture.DockerClient.Swarm.CreateServiceAsync(
+            new ServiceCreateParameters
             {
-                Name = serviceName,
-                TaskTemplate = new TaskSpec { ContainerSpec = new ContainerSpec { Image = _testFixture.Image.ID, Command = CommonCommands.EchoToStdoutAndStderr } }
-            }
-        }, TestContext.Current.CancellationToken)).ID;
+                Service = new ServiceSpec
+                {
+                    Name = serviceName,
+                    TaskTemplate = new TaskSpec { ContainerSpec = new ContainerSpec { Image = _testFixture.Image.ID, Command = CommonCommands.EchoToStdoutAndStderr } }
+                }
+            },
+            TestContext.Current.CancellationToken)).ID;
 
-        using var stream = await _testFixture.DockerClient.Swarm.GetServiceLogsAsync(serviceName, false, new ServiceLogsParameters
-        {
-            Follow = true,
-            ShowStdout = true,
-            ShowStderr = true
-        }, TestContext.Current.CancellationToken);
+        using var stream = await _testFixture.DockerClient.Swarm.GetServiceLogsAsync(
+            serviceName,
+            false,
+            new ServiceLogsParameters
+            {
+                Follow = true,
+                ShowStdout = true,
+                ShowStderr = true
+            },
+            TestContext.Current.CancellationToken);
 
         var maxRetries = 3;
         var currentRetry = 0;

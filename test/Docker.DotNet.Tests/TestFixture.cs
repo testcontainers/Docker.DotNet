@@ -61,7 +61,7 @@ public sealed class TestFixture : Progress<JSONMessage>, IAsyncLifetime, ILogger
         const string tag = "3.20";
 
         // Create image
-        await DockerClient.Images.CreateImageAsync(new ImagesCreateParameters { FromImage = repository, Tag = tag }, null, this, Cts.Token)
+        await DockerClient.Images.CreateImageAsync(new ImagesCreateParameters { FromImage = repository, Tag = tag }, this, Cts.Token)
             .ConfigureAwait(false);
 
         // Get images
@@ -75,7 +75,8 @@ public sealed class TestFixture : Progress<JSONMessage>, IAsyncLifetime, ILogger
                             [repository + ":" + tag] = true
                         }
                     }
-                }, Cts.Token)
+                },
+                Cts.Token)
             .ConfigureAwait(false);
 
         // Set image
@@ -121,7 +122,8 @@ public sealed class TestFixture : Progress<JSONMessage>, IAsyncLifetime, ILogger
                         }
                     },
                     All = true
-                }, Cts.Token)
+                },
+                Cts.Token)
             .ConfigureAwait(false);
 
         var images = await DockerClient.Images.ListImagesAsync(
@@ -135,7 +137,8 @@ public sealed class TestFixture : Progress<JSONMessage>, IAsyncLifetime, ILogger
                         }
                     },
                     All = true
-                }, Cts.Token)
+                },
+                Cts.Token)
             .ConfigureAwait(false);
 
         foreach (var container in containers)

@@ -150,7 +150,8 @@ public class ISystemOperationsTests
                     {
                         RepositoryName = _testFixture.Repository,
                         Tag = newImageTag,
-                    }, CancellationToken.None);
+                    },
+                    CancellationToken.None);
 
                 // (4) Wait for a short bit again and cancel the monitor task - if we get lucky, we the list images call will grab the same buffer while
                 stopwatch.Restart();
@@ -169,7 +170,8 @@ public class ISystemOperationsTests
                     {
                         RepositoryName = _testFixture.Repository,
                         Tag = newImageTag,
-                    }, CancellationToken.None);
+                    },
+                    CancellationToken.None);
 
                 await monitorTask;
             }
