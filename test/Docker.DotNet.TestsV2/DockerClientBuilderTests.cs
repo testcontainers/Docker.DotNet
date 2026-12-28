@@ -127,6 +127,9 @@ public sealed class DockerClientBuilderTests
 
         Assert.IsType<DockerClientBuilder<UnixSocketTransportOptions>>(
             builder.WithTransportOptions(new UnixSocketTransportOptions()));
+
+        Assert.IsType<DockerClientBuilder<SshTransportOptions>>(
+            builder.WithTransportOptions(new SshTransportOptions()));
     }
 
     [Fact]
@@ -335,15 +338,13 @@ public sealed class DockerClientBuilderTests
     }
 
     [Fact]
-    public void ThrowsWhenUnsupportedSchemeIsBuilt()
+    public void UsesExpectedFactoryWhenSshSchemeIsProvided()
     {
-        var builder = new DockerClientBuilder();
+        var builder = new TestDockerClientBuilder();
 
-        _ = builder.WithEndpoint(new Uri("ssh://localhost"));
+        var actualFactory = builder.ResolveTransportFactory(new Uri("ssh://localhost"));
 
-        var exception = Assert.Throws<SshDockerEndpointNotSupportedException>(builder.Build);
-
-        Assert.Contains("ssh", exception.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.IsType<Ssh.DockerHandlerFactory>(actualFactory);
     }
 
     [Fact]

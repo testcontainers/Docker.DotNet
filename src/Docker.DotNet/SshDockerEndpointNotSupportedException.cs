@@ -4,6 +4,7 @@ namespace Docker.DotNet;
 /// Represents an exception that is thrown when a Docker endpoint uses the
 /// SSH transport, which is not supported.
 /// </summary>
+[Obsolete("Docker endpoints using SSH are supported. This exception is no longer thrown.")]
 public sealed class SshDockerEndpointNotSupportedException : Exception
 {
     /// <summary>
