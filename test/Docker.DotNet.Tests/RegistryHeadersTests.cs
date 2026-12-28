@@ -31,7 +31,8 @@ public sealed class RegistryHeadersTests
         new(client => client.Images.BuildImageFromDockerfileAsync(new ImageBuildParameters { AuthConfigs = new Dictionary<string, AuthConfig> { ["registry"] = AuthConfig } }, Stream.Null, null, new Progress<JSONMessage>())) { Label = "build image, property" },
         new(client => client.Images.BuildImageFromDockerfileAsync(new ImageBuildParameters { AuthConfigs = new Dictionary<string, AuthConfig>() }, Stream.Null, new Dictionary<string, string> { ["X-Registry-Config"] = EncodedAuthConfigs }, new Progress<JSONMessage>())) { Label = "build image, header over property" },
 #pragma warning disable CS0618
-        new(client => client.Images.BuildImageFromDockerfileAsync(new ImageBuildParameters { AuthConfigs = new Dictionary<string, AuthConfig>() }, Stream.Null, [AuthConfig], null, new Progress<JSONMessage>())) { Label = "build image, argument over property" }
+        new(client => client.Images.BuildImageFromDockerfileAsync(new ImageBuildParameters { AuthConfigs = new Dictionary<string, AuthConfig>() }, Stream.Null, [AuthConfig], null, new Progress<JSONMessage>())) { Label = "build image, argument over property" },
+        new(client => client.Images.BuildImageFromDockerfileAsync(Stream.Null, new ImageBuildParameters { AuthConfigs = new Dictionary<string, AuthConfig> { ["registry"] = AuthConfig } })) { Label = "build image as stream, property" }
 #pragma warning restore CS0618
     ];
 
@@ -58,6 +59,17 @@ public sealed class RegistryHeadersTests
 
         // Older daemons reject the push if the header is missing.
         Assert.Equal("e30=", Assert.Single(headers.GetValues("X-Registry-Auth")));
+    }
+
+    [Fact]
+    public async Task BuildImageFromDockerfileAsync_DoesNotSendRegistryConfigHeader_WhenAuthConfigsAreNull()
+    {
+#pragma warning disable CS0618
+        var headers = await SendRequestAsync(client => client.Images.BuildImageFromDockerfileAsync(Stream.Null, new ImageBuildParameters()));
+#pragma warning restore CS0618
+
+        // An empty header does not replace a default header of the client.
+        Assert.False(headers.Contains("X-Registry-Config"));
     }
 
     [Fact]

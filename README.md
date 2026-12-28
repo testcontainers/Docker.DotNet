@@ -91,9 +91,11 @@ var client = new DockerClientBuilder()
     .Build();
 ```
 
-Like the `docker` CLI, the SSH transport runs the local `ssh` client and `docker system dial-stdio` on the remote host, so `ssh` must be installed locally and `docker` on the remote host. It uses your SSH configuration, agent, and known hosts. Prompts are disabled: the host key must be known, and the authentication must work without a password or passphrase prompt.
+Like the `docker` CLI, the SSH transport runs the local `ssh` client and `docker system dial-stdio` on the remote host, so `ssh` must be installed locally and available in `PATH`, and `docker` must be installed on the remote host. It uses your SSH configuration, agent, and known hosts. Prompts are disabled: the host key must be known, and the authentication must work without a password or passphrase prompt.
 
-Each request opens a new SSH connection. On Linux and macOS, you can enable `ControlMaster` and `ControlPersist` in your SSH configuration to reuse connections.
+Each request opens a new SSH connection. On Linux and macOS, you can enable `ControlMaster` and `ControlPersist` in your SSH configuration to reuse connections. Always enable both: with `ControlMaster` alone, a request that shares its connection can abort other requests when it completes, or it can hang until they complete.
+
+On Windows, canceling a read or write on an attach or exec stream closes its SSH connection, so the stream cannot be used afterwards.
 
 For HTTP(S) connections or special authentication types (e.g. X509, BasicAuth), see the corresponding sections below.
 

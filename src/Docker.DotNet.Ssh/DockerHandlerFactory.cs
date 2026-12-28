@@ -34,7 +34,12 @@ public sealed class DockerHandlerFactory : IDockerHandlerFactory<SshTransportOpt
         var arguments = GetArguments(uri, transportOptions.ConnectTimeout);
         uri = new UriBuilder(Uri.UriSchemeHttp, "docker").Uri;
 
-        var streamOpener = new ManagedHandler.StreamOpener((_, _, _) => Task.FromResult<Stream>(new DockerSshStream(arguments)));
+        var streamOpener = new ManagedHandler.StreamOpener((_, _, _) =>
+        {
+            var clientPath = DockerSshStream.FindClient();
+            var dockerStream = new DockerSshStream(clientPath, arguments);
+            return Task.FromResult<Stream>(dockerStream);
+        });
 
         // The SSH client connects to the endpoint, so an HTTP proxy does not apply.
         var handler = new ManagedHandler(streamOpener, logger) { UseProxy = false };
@@ -59,6 +64,17 @@ public sealed class DockerHandlerFactory : IDockerHandlerFactory<SshTransportOpt
 
         // The escaped authority is a valid SSH destination and needs no quoting.
         var destination = endpoint.GetLeftPart(UriPartial.Authority);
+
+        // System.Uri lowercases the host, but host names in the SSH configuration
+        // are case-sensitive. Restore the original casing, except for the scheme,
+        // which the SSH client only accepts in lowercase.
+        var destinationIndex = endpoint.OriginalString.IndexOf(destination, StringComparison.OrdinalIgnoreCase);
+
+        if (destinationIndex >= 0)
+        {
+            const string scheme = "ssh://";
+            destination = scheme + endpoint.OriginalString.Substring(destinationIndex + scheme.Length, destination.Length - scheme.Length);
+        }
 
         var socketPath = endpoint.AbsolutePath;
         var host = socketPath == "/" ? string.Empty : $" --host=unix://{socketPath}";
