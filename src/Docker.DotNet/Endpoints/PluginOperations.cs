@@ -57,7 +57,7 @@ internal class PluginOperations : IPluginOperations
         var data = new JsonRequestContent<IList<PluginPrivilege>>(parameters.Privileges, DockerClient.JsonSerializer);
 
         return StreamUtil.MonitorStreamForMessagesAsync(
-            _client.MakeRequestForStreamAsync(_client.NoErrorHandlers, HttpMethod.Post, $"plugins/pull", queryParameters, data, null, cancellationToken),
+            _client.MakeRequestForStreamAsync(_client.NoErrorHandlers, HttpMethod.Post, $"plugins/pull", queryParameters, data, RegistryUtil.RegistryAuthHeaders(parameters.RegistryAuth), cancellationToken),
             progress,
             cancellationToken);
     }
@@ -133,7 +133,7 @@ internal class PluginOperations : IPluginOperations
 
         var data = new JsonRequestContent<IList<PluginPrivilege>>(parameters.Privileges, DockerClient.JsonSerializer);
 
-        await _client.MakeRequestAsync([NoSuchPluginHandler], HttpMethod.Post, $"plugins/{name}/upgrade", queryParameters, data, cancellationToken)
+        await _client.MakeRequestAsync([NoSuchPluginHandler], HttpMethod.Post, $"plugins/{name}/upgrade", queryParameters, data, RegistryUtil.RegistryAuthHeaders(parameters.RegistryAuth), cancellationToken)
             .ConfigureAwait(false);
     }
 

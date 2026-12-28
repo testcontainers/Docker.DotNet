@@ -36,6 +36,8 @@
     <Using Include="System.IO" />
     <Using Include="System.Linq" />
     <Using Include="System.Net" />
+    <Using Include="System.Net.Http" />
+    <Using Include="System.Net.Http.Headers" />
     <Using Include="System.Net.Security" />
     <Using Include="System.Net.Sockets" />
     <Using Include="System.Security.Cryptography.X509Certificates" />

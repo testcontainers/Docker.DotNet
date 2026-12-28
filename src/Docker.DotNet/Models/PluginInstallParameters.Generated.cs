@@ -9,8 +9,8 @@ namespace Docker.DotNet.Models
         [QueryStringParameter("name", false)]
         public string? Name { get; set; }
 
-        [JsonPropertyName("RegistryAuth")]
-        public AuthConfig RegistryAuth { get; set; } = default!;
+        [JsonIgnore]
+        public AuthConfig? RegistryAuth { get; set; }
 
         [JsonPropertyName("Privileges")]
         public IList<PluginPrivilege>? Privileges { get; set; }

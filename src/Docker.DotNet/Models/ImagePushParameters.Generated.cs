@@ -9,7 +9,7 @@ namespace Docker.DotNet.Models
         [QueryStringParameter("platform", false)]
         public string? Platform { get; set; }
 
-        [JsonPropertyName("RegistryAuth")]
-        public AuthConfig RegistryAuth { get; set; } = default!;
+        [JsonIgnore]
+        public AuthConfig? RegistryAuth { get; set; }
     }
 }

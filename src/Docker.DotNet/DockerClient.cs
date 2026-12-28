@@ -135,6 +135,18 @@ public sealed class DockerClient : IDockerClient
         return MakeRequestAsync<T>(errorHandlers, method, path, queryString, body, null, cancellationToken);
     }
 
+    internal Task MakeRequestAsync(
+        IEnumerable<ApiResponseErrorHandlingDelegate> errorHandlers,
+        HttpMethod method,
+        string path,
+        IQueryString? queryString,
+        IRequestContent? body,
+        IDictionary<string, string>? headers,
+        CancellationToken cancellationToken)
+    {
+        return MakeRequestAsync<NoContent>(errorHandlers, method, path, queryString, body, headers, cancellationToken);
+    }
+
     internal Task<T> MakeRequestAsync<T>(
         IEnumerable<ApiResponseErrorHandlingDelegate> errorHandlers,
         HttpMethod method,

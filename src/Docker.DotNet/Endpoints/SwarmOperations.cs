@@ -31,7 +31,7 @@ internal class SwarmOperations : ISwarmOperations
 
         var data = new JsonRequestContent<ServiceSpec>(parameters.Service, DockerClient.JsonSerializer);
 
-        return await _client.MakeRequestAsync<ServiceCreateResponse>([NotInSwarmResponseHandler], HttpMethod.Post, "services/create", null, data, RegistryAuthHeaders(parameters.RegistryAuth), cancellationToken)
+        return await _client.MakeRequestAsync<ServiceCreateResponse>([NotInSwarmResponseHandler], HttpMethod.Post, "services/create", null, data, RegistryUtil.RegistryAuthHeaders(parameters.RegistryAuth), cancellationToken)
             .ConfigureAwait(false);
     }
 
@@ -125,7 +125,7 @@ internal class SwarmOperations : ISwarmOperations
 
         var data = new JsonRequestContent<ServiceSpec>(parameters.Service, DockerClient.JsonSerializer);
 
-        return await _client.MakeRequestAsync<ServiceUpdateResponse>([NotInSwarmResponseHandler], HttpMethod.Post, $"services/{id}/update", queryParameters, data, RegistryAuthHeaders(parameters.RegistryAuth), cancellationToken)
+        return await _client.MakeRequestAsync<ServiceUpdateResponse>([NotInSwarmResponseHandler], HttpMethod.Post, $"services/{id}/update", queryParameters, data, RegistryUtil.RegistryAuthHeaders(parameters.RegistryAuth), cancellationToken)
             .ConfigureAwait(false);
     }
 
@@ -175,22 +175,6 @@ internal class SwarmOperations : ISwarmOperations
 
         await _client.MakeRequestAsync([NotInSwarmResponseHandler], HttpMethod.Post, "swarm/update", queryParameters, data, cancellationToken)
             .ConfigureAwait(false);
-    }
-
-    private static Dictionary<string, string> RegistryAuthHeaders(AuthConfig? authConfig)
-    {
-        if (authConfig == null)
-        {
-            return new Dictionary<string, string>();
-        }
-
-        return new Dictionary<string, string>
-        {
-            {
-                "X-Registry-Auth",
-                Convert.ToBase64String(DockerClient.JsonSerializer.SerializeToUtf8Bytes(authConfig))
-            }
-        };
     }
 
     public async Task<IList<NodeListResponse>> ListNodesAsync(CancellationToken cancellationToken = default)

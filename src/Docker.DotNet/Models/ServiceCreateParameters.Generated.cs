@@ -6,7 +6,7 @@ namespace Docker.DotNet.Models
         [JsonPropertyName("Service")]
         public ServiceSpec Service { get; set; } = default!;
 
-        [JsonPropertyName("RegistryAuth")]
-        public AuthConfig RegistryAuth { get; set; } = default!;
+        [JsonIgnore]
+        public AuthConfig? RegistryAuth { get; set; }
     }
 }
