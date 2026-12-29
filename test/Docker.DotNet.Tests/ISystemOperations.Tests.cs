@@ -185,6 +185,8 @@ public class ISystemOperationsTests
     [Fact]
     public async Task MonitorEventsFiltered_Succeeds()
     {
+        Assert.SkipWhen(_testFixture.IsPodman, "Podman's image event filter does not match an image ID with the sha256: prefix.");
+
         string newTag = $"MonitorTests-{Guid.NewGuid().ToString().Substring(1, 10)}";
         string newImageRepositoryName = Guid.NewGuid().ToString();
 

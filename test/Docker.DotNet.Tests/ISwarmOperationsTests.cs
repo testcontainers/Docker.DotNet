@@ -3,6 +3,8 @@ namespace Docker.DotNet.Tests;
 [Collection(nameof(TestCollection))]
 public class ISwarmOperationsTests
 {
+    private const string NoSwarmOnPodman = "Podman does not support Swarm.";
+
     private readonly TestFixture _testFixture;
     private readonly ITestOutputHelper _testOutputHelper;
 
@@ -15,6 +17,8 @@ public class ISwarmOperationsTests
     [Fact]
     public async Task GetFilteredServicesByName_Succeeds()
     {
+        Assert.SkipWhen(_testFixture.IsPodman, NoSwarmOnPodman);
+
         var serviceName = $"service1-{Guid.NewGuid().ToString().Substring(1, 10)}";
 
         var firstServiceId = (await _testFixture.DockerClient.Swarm.CreateServiceAsync(
@@ -73,6 +77,8 @@ public class ISwarmOperationsTests
     [Fact]
     public async Task GetFilteredServicesById_Succeeds()
     {
+        Assert.SkipWhen(_testFixture.IsPodman, NoSwarmOnPodman);
+
         var firstServiceId = (await _testFixture.DockerClient.Swarm.CreateServiceAsync(
             new ServiceCreateParameters
             {
@@ -129,6 +135,8 @@ public class ISwarmOperationsTests
     [Fact]
     public async Task GetServices_Succeeds()
     {
+        Assert.SkipWhen(_testFixture.IsPodman, NoSwarmOnPodman);
+
         var initialServiceCount = (await _testFixture.DockerClient.Swarm.ListServicesAsync(cancellationToken: CancellationToken.None)).Count();
 
         var firstServiceId = (await _testFixture.DockerClient.Swarm.CreateServiceAsync(
@@ -176,6 +184,8 @@ public class ISwarmOperationsTests
     [Fact]
     public async Task GetServiceLogs_Succeeds()
     {
+        Assert.SkipWhen(_testFixture.IsPodman, NoSwarmOnPodman);
+
         var cts = new CancellationTokenSource();
         var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(_testFixture.Cts.Token, cts.Token);
 

@@ -15,6 +15,8 @@ public class IConfigOperationsTests
     [Fact]
     public async Task SwarmConfig_CanCreateAndRead()
     {
+        Assert.SkipWhen(_testFixture.IsPodman, "Podman does not support Swarm configs.");
+
         var currentConfigs = await _testFixture.DockerClient.Configs.ListConfigsAsync(TestContext.Current.CancellationToken);
 
         _testOutputHelper.WriteLine($"Current Configs: {currentConfigs.Count}");

@@ -13,6 +13,8 @@ public class IDistributionOperationsTests
     [Fact]
     public async Task InspectAsync_ReturnsDescriptorAndPlatforms()
     {
+        Assert.SkipWhen(_testFixture.IsPodman, "Podman does not support the distribution endpoint.");
+
         var response = await _testFixture.DockerClient.Distribution.InspectAsync(
             "alpine:3.20",
             _testFixture.Cts.Token);

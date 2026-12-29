@@ -53,6 +53,11 @@ public sealed class TestFixture : Progress<JSONMessage>, IAsyncLifetime, ILogger
     /// </summary>
     public ImagesListResponse Image { get; private set; }
 
+    /// <summary>
+    /// Gets a value indicating whether the tests run against Podman.
+    /// </summary>
+    public bool IsPodman { get; private set; }
+
     /// <inheritdoc />
     public async ValueTask InitializeAsync()
     {
@@ -85,6 +90,12 @@ public sealed class TestFixture : Progress<JSONMessage>, IAsyncLifetime, ILogger
         // Tag image
         await DockerClient.Images.TagImageAsync(Image.ID, new ImageTagParameters { RepositoryName = Repository, Tag = Tag }, Cts.Token)
             .ConfigureAwait(false);
+
+        // Detect Podman, which does not support every endpoint of the Docker API
+        var version = await DockerClient.System.GetVersionAsync(Cts.Token)
+            .ConfigureAwait(false);
+
+        IsPodman = version.Components?.Any(component => "Podman Engine".Equals(component.Name, StringComparison.Ordinal)) ?? false;
 
         // Init a new swarm, if not part of an existing one
         try
