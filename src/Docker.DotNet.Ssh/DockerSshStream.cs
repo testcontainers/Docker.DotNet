@@ -6,6 +6,10 @@ internal sealed class DockerSshStream : WriteClosableStream
 {
     private static readonly TimeSpan ExitTimeout = TimeSpan.FromSeconds(3);
 
+#if NETSTANDARD2_0
+    private static readonly object ConsoleInputEncodingLock = new object();
+#endif
+
     private readonly TaskCompletionSource<int> _exitCode = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
 
     private readonly Process _process = new Process();
@@ -18,9 +22,9 @@ internal sealed class DockerSshStream : WriteClosableStream
 
     private int _disposed;
 
-    public DockerSshStream(string arguments)
+    public DockerSshStream(string clientPath, string arguments)
     {
-        _process.StartInfo = new ProcessStartInfo("ssh", arguments)
+        _process.StartInfo = new ProcessStartInfo(clientPath, arguments)
         {
             RedirectStandardInput = true,
             RedirectStandardOutput = true,
@@ -31,7 +35,16 @@ internal sealed class DockerSshStream : WriteClosableStream
 
         _process.EnableRaisingEvents = true;
         _process.Exited += (_, _) => _exitCode.TrySetResult(_process.ExitCode);
-        _process.Start();
+
+        try
+        {
+            StartProcess();
+        }
+        catch (Win32Exception e)
+        {
+            _process.Dispose();
+            throw new HttpRequestException($"The SSH client '{clientPath}' failed to start.", e);
+        }
 
         _stdin = _process.StandardInput.BaseStream;
         _stdout = _process.StandardOutput.BaseStream;
@@ -57,6 +70,23 @@ internal sealed class DockerSshStream : WriteClosableStream
     {
         get => throw new NotSupportedException();
         set => throw new NotSupportedException();
+    }
+
+    // Starting a process by its name also searches the current directory, which may
+    // contain an untrusted file. Only search the absolute directories in PATH.
+    public static string FindClient()
+    {
+        var fileName = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "ssh.exe" : "ssh";
+
+        var searchPath = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
+        var directoryPaths = searchPath.Split(new[] { Path.PathSeparator }, StringSplitOptions.RemoveEmptyEntries);
+
+        // On .NET Framework, Path.IsPathRooted throws if an entry contains invalid
+        // characters. File.Exists returns false instead, so check it first.
+        return directoryPaths
+            .Select(directoryPath => directoryPath + Path.DirectorySeparatorChar + fileName)
+            .FirstOrDefault(filePath => File.Exists(filePath) && Path.IsPathRooted(filePath))
+            ?? throw new HttpRequestException("The SSH client was not found. Install 'ssh' or add its directory to 'PATH'.");
     }
 
     public override void Flush()
@@ -138,6 +168,37 @@ internal sealed class DockerSshStream : WriteClosableStream
         }
 
         base.Dispose(disposing);
+    }
+
+    private void StartProcess()
+    {
+#if NETSTANDARD2_0
+        // .NET Framework writes the byte order mark of the console input encoding
+        // to the standard input, which corrupts the HTTP request. Use an encoding
+        // without a byte order mark while the process starts.
+        lock (ConsoleInputEncodingLock)
+        {
+            var inputEncoding = Console.InputEncoding;
+
+            if (inputEncoding.GetPreamble().Length > 0)
+            {
+                // Keep UTF-16, because switching to UTF-8 changes
+                // the console code page.
+                Console.InputEncoding = inputEncoding is UnicodeEncoding ? new UnicodeEncoding(false, false) : new UTF8Encoding(false);
+
+                try
+                {
+                    _process.Start();
+                    return;
+                }
+                finally
+                {
+                    Console.InputEncoding = inputEncoding;
+                }
+            }
+        }
+#endif
+        _process.Start();
     }
 
     private async Task ExitAsync()

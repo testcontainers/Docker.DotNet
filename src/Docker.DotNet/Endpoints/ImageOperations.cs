@@ -50,7 +50,11 @@ internal class ImageOperations : IImageOperations
 
         var data = new BinaryRequestContent(contents, TarContentType);
 
-        return await _client.MakeRequestForStreamAsync(_client.NoErrorHandlers, HttpMethod.Post, "build", queryParameters, data, RegistryUtil.RegistryConfigHeaders(null, parameters.AuthConfigs), cancellationToken)
+        // Without credentials, do not send an empty header. The client may already
+        // set the credentials in its default headers.
+        var customHeaders = parameters.AuthConfigs == null ? null : RegistryUtil.RegistryConfigHeaders(null, parameters.AuthConfigs);
+
+        return await _client.MakeRequestForStreamAsync(_client.NoErrorHandlers, HttpMethod.Post, "build", queryParameters, data, customHeaders, cancellationToken)
             .ConfigureAwait(false);
     }
 
