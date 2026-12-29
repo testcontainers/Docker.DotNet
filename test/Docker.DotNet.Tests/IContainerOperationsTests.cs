@@ -520,6 +520,8 @@ public class IContainerOperationsTests
     [Fact]
     public async Task ListContainersAsync_ContainerExists_Succeeds()
     {
+        Assert.SkipWhen(_testFixture.IsPodman, "Podman's ancestor filter does not match an image ID with the sha256: prefix.");
+
         await _testFixture.DockerClient.Containers.CreateContainerAsync(
             new CreateContainerParameters
             {
@@ -571,11 +573,11 @@ public class IContainerOperationsTests
             _testFixture.Cts.Token
         );
 
-        _testOutputHelper.WriteLine($"Title  '{containerProcessesResponse.Titles[0]}' - '{containerProcessesResponse.Titles[1]}' - '{containerProcessesResponse.Titles[2]}' - '{containerProcessesResponse.Titles[3]}'");
+        _testOutputHelper.WriteLine($"Title  '{string.Join("' - '", containerProcessesResponse.Titles)}'");
 
         foreach (var processes in containerProcessesResponse.Processes)
         {
-            _testOutputHelper.WriteLine($"Process '{processes[0]}' - ''{processes[1]}' - '{processes[2]}' - '{processes[3]}'");
+            _testOutputHelper.WriteLine($"Process '{string.Join("' - '", processes)}'");
         }
 
         Assert.NotNull(containerProcessesResponse);

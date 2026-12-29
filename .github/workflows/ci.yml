@@ -80,6 +80,12 @@ jobs:
             cert_path: ""
             native_http: 0
             needs_dind: false
+          - name: podman
+            docker_host: unix:///tmp/podman/podman.sock
+            tls_verify: ""
+            cert_path: ""
+            native_http: 0
+            needs_dind: false
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -124,6 +130,33 @@ jobs:
           chmod 600 ~/.ssh/authorized_keys
           ssh-keyscan localhost >> ~/.ssh/known_hosts
           docker --host=ssh://runner@localhost version
+
+      - name: Setup Podman
+        if: ${{ matrix.docker.name == 'podman' }}
+        run: |
+          if ! command -v podman > /dev/null; then
+            sudo apt-get update
+            sudo apt-get install --yes podman
+          fi
+          # Ubuntu 24.04 restricts unprivileged user namespaces, which rootless Podman needs:
+          # https://github.com/actions/runner-images/issues/10443.
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl --write kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          mkdir -p /tmp/podman
+          # Serve the Docker-compatible API of rootless Podman until the job ends.
+          nohup podman system service --time=0 unix:///tmp/podman/podman.sock > /tmp/podman/service.log 2>&1 &
+          for _ in {1..30}; do
+            if curl --silent --fail --unix-socket /tmp/podman/podman.sock http://localhost/_ping > /dev/null; then
+              podman version
+              exit 0
+            fi
+            echo "Waiting for Podman..."
+            sleep 2
+          done
+          echo "Podman did not answer on its socket in time."
+          cat /tmp/podman/service.log
+          exit 1
 
       - name: Wait for Docker to be healthy (2375)
         if: ${{ matrix.docker.needs_dind && matrix.docker.docker_host == 'tcp://localhost:2375' }}
